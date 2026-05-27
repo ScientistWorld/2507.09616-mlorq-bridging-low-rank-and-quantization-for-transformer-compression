@@ -1,0 +1,20 @@
+{
+  "experiments": {
+    "imagenet_component_ablation": {
+      "results": {
+        "full_precision_vit_s": {
+          "top1_accuracy": 73.2,
+          "weights_memory_pct": 100.0
+        },
+        "hessian_aware_mp_vit_s": {
+          "top1_accuracy": 49.0,
+          "weights_memory_pct": 9.29122451829098
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 47.1,
+          "weights_memory_pct": 9.294278832728288
+        }
+      }
+    }
+  }
+}
