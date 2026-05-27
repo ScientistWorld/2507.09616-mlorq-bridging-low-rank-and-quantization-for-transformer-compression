@@ -1,0 +1,129 @@
+{
+  "experiments": {
+    "imagenet_3bit_classification": {
+      "description": "ImageNet Top-1 classification under the paper's 9.3% weight-memory budget, corresponding to approximately 3-bit average weights and 4-bit activations.",
+      "weight": 0.7,
+      "primary_metric": "top1_accuracy",
+      "metrics": {
+        "top1_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "weights_memory_pct": {
+          "higher_is_better": false,
+          "coefficient": -0.5
+        },
+        "avg_weight_bits": {
+          "higher_is_better": false,
+          "coefficient": -0.2
+        }
+      },
+      "results": {
+        "full_precision_deit_b": {
+          "type": "baseline",
+          "top1_accuracy": 81.8,
+          "weights_memory_pct": 100.0,
+          "avg_weight_bits": 32.0
+        },
+        "repq_vit_deit_b": {
+          "type": "baseline",
+          "top1_accuracy": 58.92,
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
+        },
+        "erq_dq_deit_b": {
+          "type": "baseline",
+          "top1_accuracy": 76.47,
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
+        },
+        "mlorq_erq_dq_lorada_deit_b": {
+          "type": "proposed",
+          "top1_accuracy": 77.804,
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
+        },
+        "full_precision_swin_b": {
+          "type": "baseline",
+          "top1_accuracy": 85.27,
+          "weights_memory_pct": 100.0,
+          "avg_weight_bits": 32.0
+        },
+        "erq_dq_swin_b": {
+          "type": "baseline",
+          "top1_accuracy": 79.98,
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
+        },
+        "mlorq_erq_dq_lorada_swin_b": {
+          "type": "proposed",
+          "top1_accuracy": 80.386,
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
+        }
+      }
+    },
+    "imagenet_component_ablation": {
+      "description": "ImageNet Top-1 component ablation at the paper's low-memory compressed setting, comparing the complete method to variants with key components removed or replaced.",
+      "weight": 0.3,
+      "primary_metric": "top1_accuracy",
+      "metrics": {
+        "top1_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "weights_memory_pct": {
+          "higher_is_better": false,
+          "coefficient": -0.5
+        }
+      },
+      "results": {
+        "full_precision_vit_s": {
+          "type": "baseline",
+          "top1_accuracy": 81.39,
+          "weights_memory_pct": 100.0
+        },
+        "disabled_hessian_loss_deit_b": {
+          "type": "baseline",
+          "top1_accuracy": 76.1,
+          "weights_memory_pct": 9.3
+        },
+        "naive_adaptive_rounding_deit_b": {
+          "type": "baseline",
+          "top1_accuracy": 52.55,
+          "weights_memory_pct": 9.3
+        },
+        "hessian_aware_mp_deit_b": {
+          "type": "baseline",
+          "top1_accuracy": 70.04,
+          "weights_memory_pct": 9.3
+        },
+        "mlorq_deit_b": {
+          "type": "proposed",
+          "top1_accuracy": 76.12,
+          "weights_memory_pct": 9.3
+        },
+        "disabled_hessian_loss_vit_s": {
+          "type": "baseline",
+          "top1_accuracy": 39.64,
+          "weights_memory_pct": 9.3
+        },
+        "naive_adaptive_rounding_vit_s": {
+          "type": "baseline",
+          "top1_accuracy": 37.76,
+          "weights_memory_pct": 9.3
+        },
+        "hessian_aware_mp_vit_s": {
+          "type": "baseline",
+          "top1_accuracy": 29.73,
+          "weights_memory_pct": 9.3
+        },
+        "mlorq_vit_s": {
+          "type": "proposed",
+          "top1_accuracy": 46.55,
+          "weights_memory_pct": 9.3
+        }
+      }
+    }
+  }
+}

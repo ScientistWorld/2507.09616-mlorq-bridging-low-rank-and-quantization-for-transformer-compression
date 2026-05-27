@@ -9,22 +9,33 @@
 #
 # Update the storage estimate below as you add downloads.
 #
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
+# Estimated total download size: ~110 MB for model weights, plus ImageNet if
+# the user supplies/fetches the public validation archive separately.
+# Estimated disk usage after extraction: ~110 MB plus ImageNet.
 #
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
+# This script writes only to workspace-local paths so it remains portable on a
+# fresh clone.
 
-set -e
+set -euo pipefail
 
-cd "$(dirname "$0")"
+cd /home/user
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+mkdir -p data/downloads/deit_tiny_patch16_224.fb_in1k
+mkdir -p data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k
+
+[ -e data/downloads/deit_tiny_patch16_224.fb_in1k/model.safetensors ] || \
+  curl -L https://huggingface.co/timm/deit_tiny_patch16_224.fb_in1k/resolve/main/model.safetensors \
+    -o data/downloads/deit_tiny_patch16_224.fb_in1k/model.safetensors
+
+[ -e data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors ] || \
+  curl -L https://huggingface.co/timm/vit_small_patch16_224.augreg_in21k_ft_in1k/resolve/main/model.safetensors \
+    -o data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors
+
+cat > data/downloads/README_imagenet.txt <<'TXT'
+This reproduction expects ImageNet in ImageFolder layout at:
+  data/downloads/imagenet/{train,val}/<wnid>/*.JPEG
+
+ImageNet redistribution is license-gated, so this script cannot fetch the
+archive without user credentials. Place or symlink an authorized ImageNet copy
+at data/downloads/imagenet before running jobs.
+TXT

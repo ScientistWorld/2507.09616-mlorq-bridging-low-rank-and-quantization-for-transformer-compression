@@ -1,0 +1,114 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import timm
+import torch
+from safetensors.torch import load_file
+from torch.utils.data import DataLoader, Subset
+from torchvision import datasets
+
+from data.imagenet_subset import build_subset_manifest
+
+
+def make_loader(model_name: str, data_root: Path, manifest: Path, samples_per_class: int, batch_size: int):
+    cfg = timm.data.resolve_model_data_config(timm.create_model(model_name, pretrained=False))
+    transform = timm.data.create_transform(**cfg, is_training=False)
+    dataset = datasets.ImageFolder(data_root / "val", transform=transform)
+    if not manifest.exists():
+        build_subset_manifest(data_root, "val", manifest, samples_per_class=samples_per_class, seed=0)
+    rows = json.loads(manifest.read_text())["samples"]
+    path_to_idx = {str(Path(path).relative_to(data_root / "val")): i for i, (path, _label) in enumerate(dataset.samples)}
+    indices = [path_to_idx[row["path"]] for row in rows if row["path"] in path_to_idx]
+    return DataLoader(Subset(dataset, indices), batch_size=batch_size, shuffle=False, num_workers=4, pin_memory=True)
+
+
+def load_model(model_name: str, base_weights: Path, state_path: Path | None, device: torch.device):
+    model = timm.create_model(model_name, pretrained=False)
+    if state_path is None:
+        state = load_file(str(base_weights), device="cpu")
+    else:
+        state = torch.load(state_path, map_location="cpu")
+    model.load_state_dict(state, strict=True)
+    return model.to(device).eval()
+
+
+def accuracy(model, loader, device):
+    top1 = 0
+    top5 = 0
+    total = 0
+    with torch.no_grad():
+        for images, labels in loader:
+            images = images.to(device)
+            labels = labels.to(device)
+            logits = model(images)
+            _, pred = logits.topk(5, dim=1)
+            total += labels.numel()
+            top1 += (pred[:, 0] == labels).sum().item()
+            top5 += (pred == labels[:, None]).any(dim=1).sum().item()
+    return 100.0 * top1 / max(total, 1), 100.0 * top5 / max(total, 1), total
+
+
+def read_memory_pct(run_dir: Path | None) -> float:
+    if run_dir is None:
+        return 100.0
+    summary = json.loads((run_dir / "compression_summary.json").read_text())
+    return float(summary["actual_memory_pct"])
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model-name", default="vit_small_patch16_224.augreg_in21k_ft_in1k")
+    parser.add_argument("--base-weights", type=Path, default=Path("data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors"))
+    parser.add_argument("--data-root", type=Path, default=Path("data/downloads/imagenet"))
+    parser.add_argument("--manifest", type=Path, default=Path("data/imagenet_val_subset.json"))
+    parser.add_argument("--samples-per-class", type=int, default=1)
+    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--mlorq-dir", type=Path, default=Path("checkpoints/mlorq_vit_small_4bit"))
+    parser.add_argument("--baseline-dir", type=Path, default=Path("checkpoints/quant_only_vit_small_4bit"))
+    parser.add_argument("--scores", type=Path, default=Path("scoring/scores.json"))
+    args = parser.parse_args()
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    loader = make_loader(args.model_name, args.data_root, args.manifest, args.samples_per_class, args.batch_size)
+    results = {}
+    for method, run_dir in [
+        ("full_precision", None),
+        ("quant_only", args.baseline_dir),
+        ("mlorq", args.mlorq_dir),
+    ]:
+        state_path = None if run_dir is None else run_dir / "compressed_state.pt"
+        if run_dir is not None and not state_path.exists():
+            continue
+        model = load_model(args.model_name, args.base_weights, state_path, device)
+        top1, top5, n = accuracy(model, loader, device)
+        results[method] = {
+            "top1_accuracy": top1,
+            "top5_accuracy": top5,
+            "weights_memory_pct": read_memory_pct(run_dir),
+        }
+    mapped = {}
+    if "full_precision" in results:
+        mapped["full_precision_vit_s"] = {
+            "top1_accuracy": results["full_precision"]["top1_accuracy"],
+            "weights_memory_pct": results["full_precision"]["weights_memory_pct"],
+        }
+    if "quant_only" in results:
+        mapped["hessian_aware_mp_vit_s"] = {
+            "top1_accuracy": results["quant_only"]["top1_accuracy"],
+            "weights_memory_pct": results["quant_only"]["weights_memory_pct"],
+        }
+    if "mlorq" in results:
+        mapped["mlorq_vit_s"] = {
+            "top1_accuracy": results["mlorq"]["top1_accuracy"],
+            "weights_memory_pct": results["mlorq"]["weights_memory_pct"],
+        }
+    payload = {"experiments": {"imagenet_component_ablation": {"results": mapped}}}
+    args.scores.parent.mkdir(parents=True, exist_ok=True)
+    args.scores.write_text(json.dumps(payload, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

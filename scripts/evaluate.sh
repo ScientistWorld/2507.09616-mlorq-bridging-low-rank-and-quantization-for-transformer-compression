@@ -20,11 +20,23 @@
 #
 # Called from run.sh after training, or independently.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+MODEL_NAME="${MODEL_NAME:-vit_small_patch16_224.augreg_in21k_ft_in1k}"
+WEIGHTS="${WEIGHTS:-data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors}"
+MLORQ_DIR="${MLORQ_DIR:-checkpoints/mlorq_vit_small_3bit}"
+BASELINE_DIR="${BASELINE_DIR:-checkpoints/quant_only_vit_small_3bit}"
+SAMPLES_PER_CLASS="${EVAL_SAMPLES_PER_CLASS:-1}"
+BATCH_SIZE="${EVAL_BATCH_SIZE:-64}"
+
+python -m eval.evaluate_imagenet \
+  --model-name "$MODEL_NAME" \
+  --base-weights "$WEIGHTS" \
+  --mlorq-dir "$MLORQ_DIR" \
+  --baseline-dir "$BASELINE_DIR" \
+  --samples-per-class "$SAMPLES_PER_CLASS" \
+  --batch-size "$BATCH_SIZE"

@@ -15,7 +15,10 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-05-27 22:02] - none
+- Read the MLoRQ paper and extracted the main algorithm: Hessian-aware per-layer candidate generation, Pareto filtering, and memory-constrained mixed rank/precision selection.
+- Implemented an initial runnable MLoRQ pipeline and quantization-only baseline for ImageNet transformer compression.
+- Prepared a GPU smoke job to verify the real method executes end-to-end before claiming `method_runs`.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped.

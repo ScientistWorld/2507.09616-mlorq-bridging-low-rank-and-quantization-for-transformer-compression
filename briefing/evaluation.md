@@ -1,15 +1,19 @@
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
-
 ## Metrics
 
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
+- **Top-1 accuracy (%)**: classification accuracy on ImageNet validation; higher is better.
+- **Box AP / Mask AP**: COCO detection and instance-segmentation average precision; higher is better.
+- **GLUE task metrics**: task-standard metrics such as accuracy, F1, Matthews correlation, and correlation scores; higher is better.
+- **Weights memory (%)**: compressed model weight storage divided by full-precision weight storage; lower is better and must not exceed the experiment target.
+- **Average weight bits**: equivalent average precision implied by the weight-memory target; lower is better when accuracy is held fixed.
 
 ## Baselines and Targets
 
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
+The main paper targets post-training compression of pretrained transformer models. Reference baselines include full-precision models and prior post-training compression methods such as AdaRound, BRECQ, QDrop, GPTQ, RepQ-ViT, ERQ, and ERQ-DQ for vision, plus TFWSVD, RankDyna, LPAF, OS+, and OliVe for language-model compression.
+
+The core target is to improve task accuracy at the same compressed weight-memory budget. The headline ImageNet setting uses approximately 9.3% of full-precision weight memory, equivalent to about 3-bit average weights, with activations quantized to 4-bit unless otherwise stated.
 
 ## Evaluation Protocol
 
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+Evaluate on the standard validation split for the task: ImageNet validation for classification, COCO validation for detection and segmentation, and GLUE validation/test protocols for language understanding. Compare methods only when they use the same pretrained backbone, task, activation-precision setting, and weight-memory budget. Report the actual compressed weight-memory percentage alongside accuracy or AP so that accuracy gains cannot be obtained by violating the memory constraint.

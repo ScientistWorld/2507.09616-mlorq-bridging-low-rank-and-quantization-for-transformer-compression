@@ -9,12 +9,22 @@
 # Make sure all data, code, and dependencies are already in the
 # workspace or baked into the container before submitting.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+export MODEL_NAME="deit_tiny_patch16_224.fb_in1k"
+export WEIGHTS="data/downloads/deit_tiny_patch16_224.fb_in1k/model.safetensors"
+export OUT_DIR="checkpoints/quant_only_vit_small_3bit"
+export TARGET_MEMORY_PCT="9.3"
+export CALIB_BATCHES="1"
+export RANK_GRID_SIZE="4"
+export SAMPLES_PER_CLASS="1"
+export BATCH_SIZE="16"
+export EVAL_SAMPLES_PER_CLASS="1"
+export EVAL_BATCH_SIZE="64"
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+OUT_DIR="checkpoints/quant_only_vit_small_3bit" bash scripts/baseline.sh
+
+export OUT_DIR="checkpoints/mlorq_vit_small_3bit"
+bash scripts/method.sh

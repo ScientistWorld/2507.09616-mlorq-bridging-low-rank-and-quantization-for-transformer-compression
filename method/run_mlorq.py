@@ -1,0 +1,102 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import timm
+import torch
+from safetensors.torch import load_file
+from torch.utils.data import DataLoader, Subset
+from torchvision import datasets
+
+from data.imagenet_subset import build_subset_manifest
+from method.mlorq_core import (
+    apply_solution,
+    build_candidates,
+    collect_layer_inputs,
+    iter_linear_layers,
+    save_artifacts,
+    solution_summary,
+    solve_memory_constrained,
+)
+
+
+def make_loader(model_name: str, data_root: Path, split: str, batch_size: int, manifest: Path | None, samples_per_class: int, seed: int):
+    transform = timm.data.create_transform(
+        **timm.data.resolve_model_data_config(timm.create_model(model_name, pretrained=False)),
+        is_training=False,
+    )
+    dataset = datasets.ImageFolder(data_root / split, transform=transform)
+    if manifest is not None:
+        if not manifest.exists():
+            build_subset_manifest(data_root, split, manifest, samples_per_class=samples_per_class, seed=seed)
+        rows = json.loads(manifest.read_text())["samples"]
+        path_to_idx = {str(Path(path).relative_to(data_root / split)): i for i, (path, _label) in enumerate(dataset.samples)}
+        indices = [path_to_idx[row["path"]] for row in rows if row["path"] in path_to_idx]
+        dataset = Subset(dataset, indices)
+    return DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=4, pin_memory=True)
+
+
+def load_model(model_name: str, weights: Path, device: torch.device):
+    model = timm.create_model(model_name, pretrained=False)
+    state = load_file(str(weights), device="cpu")
+    model.load_state_dict(state, strict=True)
+    return model.to(device).eval()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model-name", default="vit_small_patch16_224.augreg_in21k_ft_in1k")
+    parser.add_argument("--weights", type=Path, default=Path("data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors"))
+    parser.add_argument("--data-root", type=Path, default=Path("data/downloads/imagenet"))
+    parser.add_argument("--output-dir", type=Path, default=Path("checkpoints/mlorq_vit_small_4bit"))
+    parser.add_argument("--target-memory-pct", type=float, default=12.5)
+    parser.add_argument("--bit-options", default="2,3,4,6,8")
+    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--calib-batches", type=int, default=4)
+    parser.add_argument("--rank-grid-size", type=int, default=12)
+    parser.add_argument("--samples-per-class", type=int, default=1)
+    parser.add_argument("--manifest", type=Path, default=Path("data/imagenet_val_subset.json"))
+    parser.add_argument("--quant-only", action="store_true")
+    parser.add_argument("--seed", type=int, default=0)
+    args = parser.parse_args()
+
+    torch.manual_seed(args.seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    bit_options = [int(x) for x in args.bit_options.split(",") if x]
+    model = load_model(args.model_name, args.weights, device)
+    loader = make_loader(args.model_name, args.data_root, "val", args.batch_size, args.manifest, args.samples_per_class, args.seed)
+    layer_inputs = collect_layer_inputs(model, loader, device, args.calib_batches)
+    model_cpu = model.cpu()
+
+    full_bits = sum(layer.weight.numel() * 32 for _, layer in iter_linear_layers(model_cpu))
+    candidates = build_candidates(
+        model_cpu,
+        layer_inputs,
+        bit_options=bit_options,
+        target_memory_pct=args.target_memory_pct,
+        include_low_rank=not args.quant_only,
+        rank_grid_size=args.rank_grid_size,
+    )
+    solution = solve_memory_constrained(candidates, full_bits * args.target_memory_pct / 100.0)
+    compressed = apply_solution(model_cpu, solution, layer_inputs)
+    summary = solution_summary(model_cpu, solution)
+    compressed_bits = sum(row.memory_bits for row in summary)
+    save_artifacts(
+        args.output_dir,
+        compressed,
+        summary,
+        {
+            "model_name": args.model_name,
+            "weights": str(args.weights),
+            "target_memory_pct": args.target_memory_pct,
+            "actual_memory_pct": 100.0 * compressed_bits / full_bits,
+            "full_linear_weight_bits": full_bits,
+            "method": "quant_only" if args.quant_only else "mlorq",
+        },
+    )
+
+
+if __name__ == "__main__":
+    main()

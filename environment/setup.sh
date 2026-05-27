@@ -16,4 +16,8 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system \
+  torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+uv pip install --system \
+  timm safetensors numpy pillow
