@@ -3,16 +3,16 @@
     "imagenet_component_ablation": {
       "results": {
         "full_precision_vit_s": {
-          "top1_accuracy": 73.2,
+          "top1_accuracy": 82.8,
           "weights_memory_pct": 100.0
         },
         "hessian_aware_mp_vit_s": {
-          "top1_accuracy": 49.0,
-          "weights_memory_pct": 9.29122451829098
+          "top1_accuracy": 34.7,
+          "weights_memory_pct": 9.289736393349438
         },
         "mlorq_vit_s": {
-          "top1_accuracy": 47.1,
-          "weights_memory_pct": 9.294278832728288
+          "top1_accuracy": 20.2,
+          "weights_memory_pct": 9.297729856472928
         }
       }
     }
