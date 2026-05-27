@@ -21,6 +21,7 @@
 ## Issues
 
 - The exact ImageNet download is license-gated; this workspace uses the available local ImageNet ImageFolder tree via `data/downloads/imagenet` while `scripts/download.sh` documents the required authorized placement for fresh clones.
+- The first ViT-S job failed during evaluation because a stale DeiT-tiny MLoRQ checkpoint from the smoke run had the same output directory name. Evaluation now checks artifact `model_name` metadata before loading, and `scripts/run.sh` clears the target run directories before rerunning the target experiment.
 
 ## Deviations from Paper
 

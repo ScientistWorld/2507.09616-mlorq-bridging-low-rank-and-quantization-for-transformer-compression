@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import timm
@@ -61,6 +62,22 @@ def read_memory_pct(run_dir: Path | None) -> float:
     return float(summary["actual_memory_pct"])
 
 
+def is_compatible_run(run_dir: Path, model_name: str) -> bool:
+    summary_path = run_dir / "compression_summary.json"
+    state_path = run_dir / "compressed_state.pt"
+    if not summary_path.exists() or not state_path.exists():
+        return False
+    summary = json.loads(summary_path.read_text())
+    artifact_model = summary.get("model_name")
+    if artifact_model != model_name:
+        print(
+            f"Skipping {run_dir}: artifact model_name={artifact_model!r} does not match requested {model_name!r}.",
+            file=sys.stderr,
+        )
+        return False
+    return True
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model-name", default="vit_small_patch16_224.augreg_in21k_ft_in1k")
@@ -87,7 +104,7 @@ def main() -> None:
         ("mlorq", args.mlorq_dir),
     ]:
         state_path = None if run_dir is None else run_dir / "compressed_state.pt"
-        if run_dir is not None and not state_path.exists():
+        if run_dir is not None and not is_compatible_run(run_dir, args.model_name):
             continue
         model = load_model(args.model_name, args.base_weights, state_path, device)
         top1, top5, n = accuracy(model, loader, device)

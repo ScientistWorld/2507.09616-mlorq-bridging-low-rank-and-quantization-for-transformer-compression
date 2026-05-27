@@ -30,6 +30,8 @@ export FULL_METHOD_NAME="full_precision_vit_s"
 export BASELINE_METHOD_NAME="hessian_aware_mp_vit_s"
 export MLORQ_METHOD_NAME="mlorq_vit_s"
 
+rm -rf "$BASELINE_DIR" "$MLORQ_DIR"
+
 OUT_DIR="$BASELINE_DIR" bash scripts/baseline.sh
 
 export OUT_DIR="$MLORQ_DIR"

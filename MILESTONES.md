@@ -25,5 +25,9 @@
 - Produced quant-only and MLoRQ compressed checkpoints plus `scoring/scores.json`.
 - Verified that the MLoRQ solution selected real low-rank-quantized candidates in multiple transformer layers; the smoke setting did not support the core claim, so the next job targets ViT-S.
 
+### [2026-05-27 22:20] - method_runs
+- The first ViT-S submission failed in evaluation after the baseline stage because a stale DeiT-tiny MLoRQ artifact was loaded into a ViT-S model.
+- Added artifact/model compatibility checks and target-directory cleanup before resubmitting the same ViT-S experiment.
+
 ## Stop Justification
 - Not stopped.

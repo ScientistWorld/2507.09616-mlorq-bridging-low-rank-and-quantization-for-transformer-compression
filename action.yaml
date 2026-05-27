@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run the ViT-S 9.3% ImageNet subset experiment: quant-only baseline followed by MLoRQ, then evaluate artifacts through scoring/scores.json."
+notes: "Retry the ViT-S 9.3% ImageNet subset experiment after fixing stale-artifact evaluation: quant-only baseline followed by MLoRQ, then scoring/scores.json."
