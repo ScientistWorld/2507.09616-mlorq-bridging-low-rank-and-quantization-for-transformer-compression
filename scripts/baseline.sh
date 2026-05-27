@@ -25,6 +25,7 @@ CALIB_BATCHES="${CALIB_BATCHES:-2}"
 RANK_GRID_SIZE="${RANK_GRID_SIZE:-1}"
 SAMPLES_PER_CLASS="${SAMPLES_PER_CLASS:-1}"
 BATCH_SIZE="${BATCH_SIZE:-32}"
+MANIFEST="${MANIFEST:-data/imagenet_val_subset.json}"
 
 python -m method.run_mlorq \
   --model-name "$MODEL_NAME" \
@@ -35,6 +36,7 @@ python -m method.run_mlorq \
   --rank-grid-size "$RANK_GRID_SIZE" \
   --samples-per-class "$SAMPLES_PER_CLASS" \
   --batch-size "$BATCH_SIZE" \
+  --manifest "$MANIFEST" \
   --quant-only
 
 bash scripts/evaluate.sh

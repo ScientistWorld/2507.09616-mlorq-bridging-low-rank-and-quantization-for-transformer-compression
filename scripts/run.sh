@@ -13,18 +13,24 @@ set -euo pipefail
 
 cd /home/user
 
-export MODEL_NAME="deit_tiny_patch16_224.fb_in1k"
-export WEIGHTS="data/downloads/deit_tiny_patch16_224.fb_in1k/model.safetensors"
-export OUT_DIR="checkpoints/quant_only_vit_small_3bit"
+export MODEL_NAME="vit_small_patch16_224.augreg_in21k_ft_in1k"
+export WEIGHTS="data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors"
+export BASELINE_DIR="checkpoints/quant_only_vit_small_3bit"
+export MLORQ_DIR="checkpoints/mlorq_vit_small_3bit"
 export TARGET_MEMORY_PCT="9.3"
-export CALIB_BATCHES="1"
-export RANK_GRID_SIZE="4"
+export CALIB_BATCHES="2"
+export RANK_GRID_SIZE="12"
 export SAMPLES_PER_CLASS="1"
-export BATCH_SIZE="16"
+export BATCH_SIZE="24"
 export EVAL_SAMPLES_PER_CLASS="1"
 export EVAL_BATCH_SIZE="64"
+export MANIFEST="data/imagenet_val_subset_vits_1pc.json"
+export EXPERIMENT_NAME="imagenet_component_ablation"
+export FULL_METHOD_NAME="full_precision_vit_s"
+export BASELINE_METHOD_NAME="hessian_aware_mp_vit_s"
+export MLORQ_METHOD_NAME="mlorq_vit_s"
 
-OUT_DIR="checkpoints/quant_only_vit_small_3bit" bash scripts/baseline.sh
+OUT_DIR="$BASELINE_DIR" bash scripts/baseline.sh
 
-export OUT_DIR="checkpoints/mlorq_vit_small_3bit"
+export OUT_DIR="$MLORQ_DIR"
 bash scripts/method.sh

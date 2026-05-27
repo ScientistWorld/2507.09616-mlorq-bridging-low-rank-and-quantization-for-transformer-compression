@@ -32,11 +32,21 @@ MLORQ_DIR="${MLORQ_DIR:-checkpoints/mlorq_vit_small_3bit}"
 BASELINE_DIR="${BASELINE_DIR:-checkpoints/quant_only_vit_small_3bit}"
 SAMPLES_PER_CLASS="${EVAL_SAMPLES_PER_CLASS:-1}"
 BATCH_SIZE="${EVAL_BATCH_SIZE:-64}"
+MANIFEST="${MANIFEST:-data/imagenet_val_subset.json}"
+EXPERIMENT_NAME="${EXPERIMENT_NAME:-imagenet_component_ablation}"
+FULL_METHOD_NAME="${FULL_METHOD_NAME:-full_precision_vit_s}"
+BASELINE_METHOD_NAME="${BASELINE_METHOD_NAME:-hessian_aware_mp_vit_s}"
+MLORQ_METHOD_NAME="${MLORQ_METHOD_NAME:-mlorq_vit_s}"
 
 python -m eval.evaluate_imagenet \
   --model-name "$MODEL_NAME" \
   --base-weights "$WEIGHTS" \
   --mlorq-dir "$MLORQ_DIR" \
   --baseline-dir "$BASELINE_DIR" \
+  --manifest "$MANIFEST" \
   --samples-per-class "$SAMPLES_PER_CLASS" \
-  --batch-size "$BATCH_SIZE"
+  --batch-size "$BATCH_SIZE" \
+  --experiment-name "$EXPERIMENT_NAME" \
+  --full-method-name "$FULL_METHOD_NAME" \
+  --baseline-method-name "$BASELINE_METHOD_NAME" \
+  --mlorq-method-name "$MLORQ_METHOD_NAME"

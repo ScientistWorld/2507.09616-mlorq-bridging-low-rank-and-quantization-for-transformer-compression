@@ -74,11 +74,11 @@ def _symmetric_quantize_per_channel(weight: torch.Tensor, bits: int, percentiles
 
 
 def _weighted_svd(weight: torch.Tensor, hessian_diag: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    row_scale = torch.sqrt(torch.clamp(hessian_diag.float(), min=1.0e-8).mean(dim=1))
-    weighted = row_scale[:, None] * weight.float()
+    col_scale = torch.sqrt(torch.clamp(hessian_diag.float(), min=1.0e-8).mean(dim=0))
+    weighted = weight.float() * col_scale[None, :]
     u, s, vh = torch.linalg.svd(weighted, full_matrices=False)
-    a_full = u / row_scale[:, None]
-    b_full = s[:, None] * vh
+    a_full = u * s[None, :]
+    b_full = vh / col_scale[None, :]
     return a_full.to(weight.dtype), b_full.to(weight.dtype), s
 
 
@@ -271,4 +271,3 @@ def save_artifacts(output_dir: str | Path, model: nn.Module, summary: list[Layer
     (out / "compression_summary.json").write_text(
         json.dumps({"layers": [asdict(row) for row in summary], **extra}, indent=2) + "\n"
     )
-

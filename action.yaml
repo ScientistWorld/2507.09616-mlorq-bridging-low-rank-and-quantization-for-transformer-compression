@@ -29,6 +29,6 @@
 
 action: submit
 gpus: 1
-test: true
-milestone: none
-notes: "GPU smoke test: run quant-only and MLoRQ compression on DeiT-tiny/ImageNet subset, then evaluate artifacts through scoring/scores.json."
+test: false
+milestone: method_runs
+notes: "Run the ViT-S 9.3% ImageNet subset experiment: quant-only baseline followed by MLoRQ, then evaluate artifacts through scoring/scores.json."

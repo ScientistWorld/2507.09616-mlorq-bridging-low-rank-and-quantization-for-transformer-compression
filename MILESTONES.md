@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -19,6 +19,11 @@
 - Read the MLoRQ paper and extracted the main algorithm: Hessian-aware per-layer candidate generation, Pareto filtering, and memory-constrained mixed rank/precision selection.
 - Implemented an initial runnable MLoRQ pipeline and quantization-only baseline for ImageNet transformer compression.
 - Prepared a GPU smoke job to verify the real method executes end-to-end before claiming `method_runs`.
+
+### [2026-05-27 22:14] - method_runs
+- Completed the DeiT-tiny/ImageNet-subset smoke job successfully in the container.
+- Produced quant-only and MLoRQ compressed checkpoints plus `scoring/scores.json`.
+- Verified that the MLoRQ solution selected real low-rank-quantized candidates in multiple transformer layers; the smoke setting did not support the core claim, so the next job targets ViT-S.
 
 ## Stop Justification
 - Not stopped.

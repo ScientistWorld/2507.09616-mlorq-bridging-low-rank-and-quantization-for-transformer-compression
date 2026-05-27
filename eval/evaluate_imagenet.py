@@ -30,7 +30,10 @@ def load_model(model_name: str, base_weights: Path, state_path: Path | None, dev
     if state_path is None:
         state = load_file(str(base_weights), device="cpu")
     else:
-        state = torch.load(state_path, map_location="cpu")
+        try:
+            state = torch.load(state_path, map_location="cpu", weights_only=True)
+        except TypeError:
+            state = torch.load(state_path, map_location="cpu")
     model.load_state_dict(state, strict=True)
     return model.to(device).eval()
 
@@ -69,6 +72,10 @@ def main() -> None:
     parser.add_argument("--mlorq-dir", type=Path, default=Path("checkpoints/mlorq_vit_small_4bit"))
     parser.add_argument("--baseline-dir", type=Path, default=Path("checkpoints/quant_only_vit_small_4bit"))
     parser.add_argument("--scores", type=Path, default=Path("scoring/scores.json"))
+    parser.add_argument("--experiment-name", default="imagenet_component_ablation")
+    parser.add_argument("--full-method-name", default="full_precision_vit_s")
+    parser.add_argument("--baseline-method-name", default="hessian_aware_mp_vit_s")
+    parser.add_argument("--mlorq-method-name", default="mlorq_vit_s")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -91,21 +98,21 @@ def main() -> None:
         }
     mapped = {}
     if "full_precision" in results:
-        mapped["full_precision_vit_s"] = {
+        mapped[args.full_method_name] = {
             "top1_accuracy": results["full_precision"]["top1_accuracy"],
             "weights_memory_pct": results["full_precision"]["weights_memory_pct"],
         }
     if "quant_only" in results:
-        mapped["hessian_aware_mp_vit_s"] = {
+        mapped[args.baseline_method_name] = {
             "top1_accuracy": results["quant_only"]["top1_accuracy"],
             "weights_memory_pct": results["quant_only"]["weights_memory_pct"],
         }
     if "mlorq" in results:
-        mapped["mlorq_vit_s"] = {
+        mapped[args.mlorq_method_name] = {
             "top1_accuracy": results["mlorq"]["top1_accuracy"],
             "weights_memory_pct": results["mlorq"]["weights_memory_pct"],
         }
-    payload = {"experiments": {"imagenet_component_ablation": {"results": mapped}}}
+    payload = {"experiments": {args.experiment_name: {"results": mapped}}}
     args.scores.parent.mkdir(parents=True, exist_ok=True)
     args.scores.write_text(json.dumps(payload, indent=2) + "\n")
 

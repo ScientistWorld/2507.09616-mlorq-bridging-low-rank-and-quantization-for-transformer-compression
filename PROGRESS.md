@@ -8,12 +8,14 @@
 
 ## Results
 
-- No reproduced scores yet. The first submitted job is a smoke test on DeiT-tiny/ImageNet subset to validate the pipeline.
+- Smoke job completed on DeiT-tiny with a 1-image-per-class ImageNet validation subset. This was a runtime validation only, not a paper-scale claim.
+- Full precision DeiT-tiny: 73.2 top-1 at 100% linear-weight memory.
+- Quant-only baseline: 49.0 top-1 at 9.29% linear-weight memory.
+- MLoRQ: 47.1 top-1 at 9.29% linear-weight memory. The method executed and selected low-rank-quantized layers, but this tiny smoke setting does not support the paper's accuracy claim.
 
 ## Remaining
 
-- Run the smoke job and fix any container/runtime issues.
-- Run the ViT-S 9.3% memory experiment once the smoke job succeeds.
+- Run the ViT-S 9.3% memory experiment now that the smoke job succeeds.
 - Compare MLoRQ against the quantization-only baseline and update `scoring/scores.json`.
 
 ## Issues
@@ -23,4 +25,5 @@
 ## Deviations from Paper
 
 - First smoke job uses DeiT-tiny and a small ImageNet validation subset instead of the paper's full ViT-S/DeiT-B/Swin-B experiments. This is a scale-down for runtime validation only; the computational steps remain MLoRQ's candidate search and assignment procedure.
+- The Hessian-aware SVD uses the diagonal activation second moment as an input-column weighting. This preserves the paper's Hessian-weighted low-rank candidate construction while using the diagonal information available from calibration activations.
 - The initial implementation omits RepQ/ERQ activation correction and LoRAda adaptive rounding. The current target is to verify the core mixed low-rank and quantization allocation before extending to those optional/refinement stages.
