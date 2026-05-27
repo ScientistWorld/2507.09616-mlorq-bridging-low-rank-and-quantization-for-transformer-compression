@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Rerun ViT-S 9.3% with size-weighted log-SQNR selection and target-relevant low-rank grid after raw SQNR produced pathological rank-1 allocations."
+notes: "Rerun ViT-S 9.3% after filtering below-2-bit-equivalent low-rank candidates and switching selection to weighted relative output error."

@@ -39,5 +39,10 @@
 - Diagnosed the selected assignments: raw SQNR overvalued small layers and allowed destructive rank-1 low-rank options in large layers.
 - Updated the reduced reproduction to use size-weighted log-SQNR for global selection and to start the low-rank grid from target-relevant ranks.
 
+### [2026-05-27 23:36] - method_runs
+- Completed the size-weighted log-SQNR ViT-S run; the method still failed the core claim with MLoRQ near random and quant-only at 22.3 top-1.
+- Inspected the allocation and found that most large layers were converted to low-rank candidates below the smallest quant-only memory level.
+- Updated candidate scoring to minimize weighted relative output error and filtered low-rank candidates that are cheaper than the minimum quantization option before resubmitting.
+
 ## Stop Justification
 - Not stopped.

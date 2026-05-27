@@ -32,6 +32,8 @@ export MLORQ_METHOD_NAME="mlorq_vit_s"
 
 rm -rf "$BASELINE_DIR" "$MLORQ_DIR"
 
+# Re-run the target setting after tightening low-rank candidates to avoid
+# below-2-bit-equivalent replacements that destroyed the previous ViT-S run.
 OUT_DIR="$BASELINE_DIR" bash scripts/baseline.sh
 
 export OUT_DIR="$MLORQ_DIR"

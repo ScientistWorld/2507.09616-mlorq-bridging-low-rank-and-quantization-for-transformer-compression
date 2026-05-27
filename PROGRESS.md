@@ -14,11 +14,12 @@
 - MLoRQ: 47.1 top-1 at 9.29% linear-weight memory. The method executed and selected low-rank-quantized layers, but this tiny smoke setting does not support the paper's accuracy claim.
 - ViT-S retry completed on the same 1-image-per-class ImageNet subset. Full precision scored 82.8 top-1 and quant-only scored 34.7 top-1 at 9.29% linear-weight memory, but MLoRQ scored only 20.2 top-1, so `core_claim` is not reached.
 - A subsequent raw-SQNR run regressed to near-random accuracy because the unbounded global objective over-allocated precision to small layers and accepted destructive rank-1 candidates in large layers.
+- The size-weighted log-SQNR run completed, but still failed the core claim: full precision scored 82.8 top-1, quant-only scored 22.3 top-1 at 9.30% memory, and MLoRQ scored 0.2 top-1 at 9.29% memory. Its solution selected low-rank replacements for most large layers at less than an equivalent 2-bit memory footprint, which destroyed the model.
 
 ## Remaining
 
-- Run the ViT-S 9.3% memory experiment now that the smoke job succeeds.
-- Compare MLoRQ against the quantization-only baseline and update `scoring/scores.json`.
+- Rerun the ViT-S 9.3% memory experiment with low-rank candidates constrained to at least the smallest quantization memory and a relative-output-error objective.
+- Compare MLoRQ against the quantization-only baseline and update `scoring/scores.json`; `core_claim` requires MLoRQ to beat quant-only while satisfying the same memory constraint.
 
 ## Issues
 
@@ -26,6 +27,7 @@
 - The first ViT-S job failed during evaluation because a stale DeiT-tiny MLoRQ checkpoint from the smoke run had the same output directory name. Evaluation now checks artifact `model_name` metadata before loading, and `scripts/run.sh` clears the target run directories before rerunning the target experiment.
 - The completed ViT-S run showed that the low-rank allocation was too aggressive in early transformer layers. The implementation has been corrected to use the paper's row-weighted Hessian SVD upper bound and the paper's SQNR-maximizing inter-layer objective before another ViT-S run.
 - Raw SQNR was numerically unstable in the reduced evaluator. The inter-layer score now uses size-weighted log-SQNR, and the low-rank rank grid starts from a target-relevant minimum rank instead of rank 1.
+- Size-weighted log-SQNR still favored using low-rank compression as a memory escape hatch rather than as a quality-preserving replacement. The next run keeps the Hessian low-rank candidate construction but filters out low-rank candidates cheaper than the minimum quant-only option and scores candidates by weighted relative output error.
 
 ## Deviations from Paper
 
