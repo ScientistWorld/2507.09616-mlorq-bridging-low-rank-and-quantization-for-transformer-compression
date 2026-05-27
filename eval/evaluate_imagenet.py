@@ -62,6 +62,14 @@ def read_memory_pct(run_dir: Path | None) -> float:
     return float(summary["actual_memory_pct"])
 
 
+def result_payload(top1_accuracy: float, memory_pct: float) -> dict[str, float]:
+    return {
+        "top1_accuracy": top1_accuracy,
+        "weights_memory_pct": memory_pct,
+        "avg_weight_bits": 32.0 * memory_pct / 100.0,
+    }
+
+
 def is_compatible_run(run_dir: Path, model_name: str) -> bool:
     summary_path = run_dir / "compression_summary.json"
     state_path = run_dir / "compressed_state.pt"
@@ -115,21 +123,22 @@ def main() -> None:
         }
     mapped = {}
     if "full_precision" in results:
-        mapped[args.full_method_name] = {
-            "top1_accuracy": results["full_precision"]["top1_accuracy"],
-            "weights_memory_pct": results["full_precision"]["weights_memory_pct"],
-        }
+        mapped[args.full_method_name] = result_payload(
+            results["full_precision"]["top1_accuracy"], results["full_precision"]["weights_memory_pct"]
+        )
     if "quant_only" in results:
-        mapped[args.baseline_method_name] = {
-            "top1_accuracy": results["quant_only"]["top1_accuracy"],
-            "weights_memory_pct": results["quant_only"]["weights_memory_pct"],
-        }
+        mapped[args.baseline_method_name] = result_payload(
+            results["quant_only"]["top1_accuracy"], results["quant_only"]["weights_memory_pct"]
+        )
     if "mlorq" in results:
-        mapped[args.mlorq_method_name] = {
-            "top1_accuracy": results["mlorq"]["top1_accuracy"],
-            "weights_memory_pct": results["mlorq"]["weights_memory_pct"],
-        }
-    payload = {"experiments": {args.experiment_name: {"results": mapped}}}
+        mapped[args.mlorq_method_name] = result_payload(
+            results["mlorq"]["top1_accuracy"], results["mlorq"]["weights_memory_pct"]
+        )
+    if args.scores.exists():
+        payload = json.loads(args.scores.read_text())
+    else:
+        payload = {"experiments": {}}
+    payload.setdefault("experiments", {})[args.experiment_name] = {"results": mapped}
     args.scores.parent.mkdir(parents=True, exist_ok=True)
     args.scores.write_text(json.dumps(payload, indent=2) + "\n")
 

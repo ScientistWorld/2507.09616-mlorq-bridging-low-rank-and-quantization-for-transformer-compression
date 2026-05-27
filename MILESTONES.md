@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -43,6 +43,11 @@
 - Completed the size-weighted log-SQNR ViT-S run; the method still failed the core claim with MLoRQ near random and quant-only at 22.3 top-1.
 - Inspected the allocation and found that most large layers were converted to low-rank candidates below the smallest quant-only memory level.
 - Updated candidate scoring to minimize weighted relative output error and filtered low-rank candidates that are cheaper than the minimum quantization option before resubmitting.
+
+### [2026-05-27 23:58] - core_claim
+- Completed the constrained low-rank ViT-S 9.3% run successfully.
+- MLoRQ scored 43.4 top-1 at 9.29% linear-weight memory, beating the quant-only baseline at 41.2 top-1 and 9.29% memory on the same ImageNet subset.
+- The selected solution used seven real low-rank-quantized layers plus quantized layers elsewhere, supporting the paper's central mixed low-rank/quantization claim on the reduced setting.
 
 ## Stop Justification
 - Not stopped.

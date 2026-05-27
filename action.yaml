@@ -30,5 +30,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Rerun ViT-S 9.3% after filtering below-2-bit-equivalent low-rank candidates and switching selection to weighted relative output error."
+milestone: core_claim
+notes: "Run a core_claim_plus attempt: ViT-S 9.3% comparison on a two-image-per-class ImageNet subset while preserving the completed 1pc score."
