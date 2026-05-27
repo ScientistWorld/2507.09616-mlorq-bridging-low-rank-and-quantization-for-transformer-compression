@@ -13,6 +13,7 @@
 - Quant-only baseline: 49.0 top-1 at 9.29% linear-weight memory.
 - MLoRQ: 47.1 top-1 at 9.29% linear-weight memory. The method executed and selected low-rank-quantized layers, but this tiny smoke setting does not support the paper's accuracy claim.
 - ViT-S retry completed on the same 1-image-per-class ImageNet subset. Full precision scored 82.8 top-1 and quant-only scored 34.7 top-1 at 9.29% linear-weight memory, but MLoRQ scored only 20.2 top-1, so `core_claim` is not reached.
+- A subsequent raw-SQNR run regressed to near-random accuracy because the unbounded global objective over-allocated precision to small layers and accepted destructive rank-1 candidates in large layers.
 
 ## Remaining
 
@@ -24,6 +25,7 @@
 - The exact ImageNet download is license-gated; this workspace uses the available local ImageNet ImageFolder tree via `data/downloads/imagenet` while `scripts/download.sh` documents the required authorized placement for fresh clones.
 - The first ViT-S job failed during evaluation because a stale DeiT-tiny MLoRQ checkpoint from the smoke run had the same output directory name. Evaluation now checks artifact `model_name` metadata before loading, and `scripts/run.sh` clears the target run directories before rerunning the target experiment.
 - The completed ViT-S run showed that the low-rank allocation was too aggressive in early transformer layers. The implementation has been corrected to use the paper's row-weighted Hessian SVD upper bound and the paper's SQNR-maximizing inter-layer objective before another ViT-S run.
+- Raw SQNR was numerically unstable in the reduced evaluator. The inter-layer score now uses size-weighted log-SQNR, and the low-rank rank grid starts from a target-relevant minimum rank instead of rank 1.
 
 ## Deviations from Paper
 

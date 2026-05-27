@@ -34,5 +34,10 @@
 - Inspected the solution and found overly aggressive low-rank replacements in early layers.
 - Corrected the implementation to match the paper's row-weighted Hessian SVD construction and SQNR-maximizing inter-layer objective before rerunning.
 
+### [2026-05-27 23:08] - method_runs
+- Completed the row-weighted/raw-SQNR ViT-S run, but the result regressed to near-random accuracy.
+- Diagnosed the selected assignments: raw SQNR overvalued small layers and allowed destructive rank-1 low-rank options in large layers.
+- Updated the reduced reproduction to use size-weighted log-SQNR for global selection and to start the low-rank grid from target-relevant ranks.
+
 ## Stop Justification
 - Not stopped.

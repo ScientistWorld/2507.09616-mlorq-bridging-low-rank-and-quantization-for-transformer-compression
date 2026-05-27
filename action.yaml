@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Rerun ViT-S 9.3% after restoring paper-faithful row-weighted Hessian SVD and SQNR-maximizing inter-layer selection."
+notes: "Rerun ViT-S 9.3% with size-weighted log-SQNR selection and target-relevant low-rank grid after raw SQNR produced pathological rank-1 allocations."

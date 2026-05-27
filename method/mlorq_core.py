@@ -93,7 +93,7 @@ def _local_loss(weight: torch.Tensor, compressed: torch.Tensor, hessian_diag: to
     return float(torch.sum(diff * diff).item())
 
 
-def _sqnr_from_activation(layer: nn.Linear, compressed_weight: torch.Tensor, inputs: torch.Tensor) -> float:
+def _log_sqnr_from_activation(layer: nn.Linear, compressed_weight: torch.Tensor, inputs: torch.Tensor) -> float:
     x = inputs.reshape(-1, inputs.shape[-1]).float()
     if x.shape[0] > 4096:
         x = x[:4096]
@@ -102,7 +102,7 @@ def _sqnr_from_activation(layer: nn.Linear, compressed_weight: torch.Tensor, inp
         comp = F.linear(x, compressed_weight.float(), layer.bias.float() if layer.bias is not None else None)
         signal = torch.mean(full * full).clamp_min(1.0e-12)
         noise = torch.mean((full - comp) ** 2).clamp_min(1.0e-12)
-        return float((signal / noise).item())
+        return float(torch.log1p(signal / noise).item())
 
 
 def collect_layer_inputs(model: nn.Module, loader, device: torch.device, max_batches: int) -> dict[str, torch.Tensor]:
@@ -146,6 +146,7 @@ def build_candidates(
         flat_inputs = inputs.reshape(-1, inputs.shape[-1]).float()
         hcol = torch.mean(flat_inputs * flat_inputs, dim=0).clamp_min(1.0e-8)
         hessian_diag = hcol[None, :].expand_as(weight).contiguous()
+        layer_score_weight = float(weight.numel())
         candidates: list[Candidate] = []
 
         for bits in bit_options:
@@ -153,7 +154,14 @@ def build_candidates(
             memory = dy * dx * bits
             loss = _local_loss(weight, qweight, hessian_diag)
             candidates.append(
-                Candidate(name, "quant", memory, loss, _sqnr_from_activation(layer.cpu(), qweight, inputs), bits_w=bits)
+                Candidate(
+                    name,
+                    "quant",
+                    memory,
+                    loss,
+                    layer_score_weight * _log_sqnr_from_activation(layer.cpu(), qweight, inputs),
+                    bits_w=bits,
+                )
             )
 
         if include_low_rank:
@@ -162,8 +170,8 @@ def build_candidates(
             min_rank = max(1, int(math.ceil((target_memory_pct / 100.0) * 32.0 * dy * dx / (max(bit_options) * (dy + dx)))))
             ranks = sorted(
                 set(
-                    [1, min_rank, rmax]
-                    + [max(1, int(round(x))) for x in torch.linspace(1, rmax, rank_grid_size).tolist()]
+                    [min_rank, rmax]
+                    + [max(min_rank, int(round(x))) for x in torch.linspace(min_rank, rmax, rank_grid_size).tolist()]
                 )
             )
             ranks = [r for r in ranks if 1 <= r <= rmax]
@@ -181,7 +189,7 @@ def build_candidates(
                                 "low_rank_quant",
                                 memory,
                                 loss,
-                                _sqnr_from_activation(layer.cpu(), lr_weight, inputs),
+                                layer_score_weight * _log_sqnr_from_activation(layer.cpu(), lr_weight, inputs),
                                 rank=rank,
                                 bits_a=bits_a,
                                 bits_b=bits_b,
@@ -204,7 +212,7 @@ def pareto_frontier(candidates: list[Candidate]) -> list[Candidate]:
 
 
 def solve_memory_constrained(candidates: dict[str, list[Candidate]], target_bits: float, bucket_bits: int = 4096) -> dict[str, Candidate]:
-    """Multiple-choice knapsack dynamic program maximizing summed layer SQNR."""
+    """Multiple-choice knapsack dynamic program maximizing summed layer log-SQNR."""
     scale = max(bucket_bits, 1)
     budget = int(target_bits // scale)
     names = list(candidates)
