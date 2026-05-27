@@ -7,12 +7,12 @@
           "weights_memory_pct": 100.0
         },
         "hessian_aware_mp_vit_s": {
-          "top1_accuracy": 0.3,
-          "weights_memory_pct": 9.276858036094927
+          "top1_accuracy": 22.3,
+          "weights_memory_pct": 9.298173937757568
         },
         "mlorq_vit_s": {
-          "top1_accuracy": 0.1,
-          "weights_memory_pct": 9.29701978900218
+          "top1_accuracy": 0.2,
+          "weights_memory_pct": 9.290763331320164
         }
       }
     }
