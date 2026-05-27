@@ -74,11 +74,11 @@ def _symmetric_quantize_per_channel(weight: torch.Tensor, bits: int, percentiles
 
 
 def _weighted_svd(weight: torch.Tensor, hessian_diag: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    col_scale = torch.sqrt(torch.clamp(hessian_diag.float(), min=1.0e-8).mean(dim=0))
-    weighted = weight.float() * col_scale[None, :]
+    row_scale = torch.sqrt(torch.clamp(hessian_diag.float(), min=1.0e-8).sum(dim=1))
+    weighted = row_scale[:, None] * weight.float()
     u, s, vh = torch.linalg.svd(weighted, full_matrices=False)
-    a_full = u * s[None, :]
-    b_full = vh / col_scale[None, :]
+    a_full = u / row_scale[:, None]
+    b_full = s[:, None] * vh
     return a_full.to(weight.dtype), b_full.to(weight.dtype), s
 
 
@@ -93,15 +93,16 @@ def _local_loss(weight: torch.Tensor, compressed: torch.Tensor, hessian_diag: to
     return float(torch.sum(diff * diff).item())
 
 
-def _phi_from_activation(layer: nn.Linear, compressed_weight: torch.Tensor, inputs: torch.Tensor) -> float:
+def _sqnr_from_activation(layer: nn.Linear, compressed_weight: torch.Tensor, inputs: torch.Tensor) -> float:
     x = inputs.reshape(-1, inputs.shape[-1]).float()
     if x.shape[0] > 4096:
         x = x[:4096]
     with torch.no_grad():
         full = F.linear(x, layer.weight.float(), layer.bias.float() if layer.bias is not None else None)
         comp = F.linear(x, compressed_weight.float(), layer.bias.float() if layer.bias is not None else None)
-        denom = torch.mean(full * full).clamp_min(1.0e-12)
-        return float((torch.mean((full - comp) ** 2) / denom).item())
+        signal = torch.mean(full * full).clamp_min(1.0e-12)
+        noise = torch.mean((full - comp) ** 2).clamp_min(1.0e-12)
+        return float((signal / noise).item())
 
 
 def collect_layer_inputs(model: nn.Module, loader, device: torch.device, max_batches: int) -> dict[str, torch.Tensor]:
@@ -152,7 +153,7 @@ def build_candidates(
             memory = dy * dx * bits
             loss = _local_loss(weight, qweight, hessian_diag)
             candidates.append(
-                Candidate(name, "quant", memory, loss, _phi_from_activation(layer.cpu(), qweight, inputs), bits_w=bits)
+                Candidate(name, "quant", memory, loss, _sqnr_from_activation(layer.cpu(), qweight, inputs), bits_w=bits)
             )
 
         if include_low_rank:
@@ -180,7 +181,7 @@ def build_candidates(
                                 "low_rank_quant",
                                 memory,
                                 loss,
-                                _phi_from_activation(layer.cpu(), lr_weight, inputs),
+                                _sqnr_from_activation(layer.cpu(), lr_weight, inputs),
                                 rank=rank,
                                 bits_a=bits_a,
                                 bits_b=bits_b,
@@ -203,7 +204,7 @@ def pareto_frontier(candidates: list[Candidate]) -> list[Candidate]:
 
 
 def solve_memory_constrained(candidates: dict[str, list[Candidate]], target_bits: float, bucket_bits: int = 4096) -> dict[str, Candidate]:
-    """Multiple-choice knapsack dynamic program minimizing summed SQNR error."""
+    """Multiple-choice knapsack dynamic program maximizing summed layer SQNR."""
     scale = max(bucket_bits, 1)
     budget = int(target_bits // scale)
     names = list(candidates)
@@ -217,12 +218,12 @@ def solve_memory_constrained(candidates: dict[str, list[Candidate]], target_bits
                 if total > budget:
                     continue
                 val = score + cand.phi
-                if total not in new or val < new[total][0]:
+                if total not in new or val > new[total][0]:
                     new[total] = (val, chosen + [cand])
         if not new:
             raise RuntimeError(f"No feasible candidate set after layer {name}; increase target memory.")
         dp = new
-    _, chosen = min(dp.values(), key=lambda item: item[0])
+    _, chosen = max(dp.values(), key=lambda item: item[0])
     return {cand.layer: cand for cand in chosen}
 
 

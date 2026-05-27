@@ -29,5 +29,10 @@
 - The first ViT-S submission failed in evaluation after the baseline stage because a stale DeiT-tiny MLoRQ artifact was loaded into a ViT-S model.
 - Added artifact/model compatibility checks and target-directory cleanup before resubmitting the same ViT-S experiment.
 
+### [2026-05-27 22:45] - method_runs
+- Completed the ViT-S 9.3% run, but the current MLoRQ result was worse than the quant-only baseline, so `core_claim` is not reached.
+- Inspected the solution and found overly aggressive low-rank replacements in early layers.
+- Corrected the implementation to match the paper's row-weighted Hessian SVD construction and SQNR-maximizing inter-layer objective before rerunning.
+
 ## Stop Justification
 - Not stopped.

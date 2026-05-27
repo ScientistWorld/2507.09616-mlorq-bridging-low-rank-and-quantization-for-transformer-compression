@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry the ViT-S 9.3% ImageNet subset experiment after fixing stale-artifact evaluation: quant-only baseline followed by MLoRQ, then scoring/scores.json."
+notes: "Rerun ViT-S 9.3% after restoring paper-faithful row-weighted Hessian SVD and SQNR-maximizing inter-layer selection."
