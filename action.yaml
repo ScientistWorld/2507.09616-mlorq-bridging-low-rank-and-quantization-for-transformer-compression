@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: pending
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Reproduced the core reduced-scale MLoRQ claim on ViT-S: MLoRQ top-1 43.4 vs quant-only 41.2 at the same 9.3% linear-weight memory budget. Validation passes."
+milestone: method_runs
+notes: ""
