@@ -27,3 +27,8 @@
 - Inspected historical `jobs/` metadata; the action format has previously produced both normal and test GPU jobs, so no YAML schema issue was found.
 - Added lightweight diagnostics to `scripts/run.sh`: start/end timestamps, Python/package checks, GPU info, input file checks, and a `tmp/last_run_marker.txt` marker written only when the compute job starts.
 - Kept the milestone at `method_runs` and resubmitted the corrected ViT-S 9.3% run on one GPU test node.
+
+### [2026-05-28 19:45] - method_runs
+- The diagnostic test-node submission also was not consumed: no new job directory, no run marker, no logs, and no artifact timestamp changes appeared.
+- Validation still passes structurally, but `scores.json` remains the old pre-fix score file and is not accepted as evidence for `core_claim`.
+- Left `action.yaml` as a one-GPU test submission for the corrected diagnostic ViT-S run; further progress now depends on the external job runner consuming the submit action.

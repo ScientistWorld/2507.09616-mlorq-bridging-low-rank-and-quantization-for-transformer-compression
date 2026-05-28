@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "2026-05-28 19:43 UTC: GPU test-node submit for corrected ViT-S 9.3% MLoRQ experiment with diagnostic run logging. Repeated audits found no fresh job artifacts/logs, so scripts/run.sh now emits timestamps, package/GPU checks, input checks, and tmp/last_run_marker.txt before rerunning fresh quant-only and MLoRQ artifacts from the corrected implementation."
+notes: "2026-05-28 19:45 UTC: repeat GPU test-node submit for corrected diagnostic ViT-S 9.3% MLoRQ experiment. Prior diagnostic submit was not consumed: no new jobs, logs, tmp/last_run_marker.txt, checkpoints, or scores. Run scripts/run.sh to emit diagnostics and rerun fresh quant-only and MLoRQ artifacts from the corrected implementation."
