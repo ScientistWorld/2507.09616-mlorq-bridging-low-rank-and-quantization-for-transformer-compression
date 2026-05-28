@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Two-image-per-class ImageNet split; 18 train metrics, 18 test metrics; MLORQ top-1 train/test 47.3/46.4 vs compressed baseline 41.2/43.8; validate.py passes."
+notes: "Packaged fresh-clone downloads: base ViT weights plus public ImageNet validation WDS shards converted to ImageFolder."
