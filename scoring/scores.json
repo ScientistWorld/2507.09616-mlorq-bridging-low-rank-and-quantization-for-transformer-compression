@@ -9,13 +9,13 @@
           "activation_bits": 32.0
         },
         "hessian_aware_mp_vit_s": {
-          "top1_accuracy": 0.3,
+          "top1_accuracy": 4.0,
           "weights_memory_pct": 9.28129884894131,
           "avg_weight_bits": 2.970015631661219,
           "activation_bits": 4.0
         },
         "mlorq_vit_s": {
-          "top1_accuracy": 0.0,
+          "top1_accuracy": 2.7,
           "weights_memory_pct": 9.298506998721045,
           "avg_weight_bits": 2.9755222395907346,
           "activation_bits": 4.0
