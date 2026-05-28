@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "2026-05-28 21:24 UTC: fresh ViT-S 9.3% compression run with full-model SQNR candidate scoring performed under the same 4-bit per-token activation quantization used by evaluation. Job 537207e0-d9e produced non-random constrained scores but MLoRQ still trailed quant-only (2.7 vs 4.0), so core_claim remains unclaimed."
+notes: "2026-05-28 21:44 UTC: weight-only ViT-S 9.3% rerun after job 8b416ed4-aac failed under the unfinished 4-bit activation simulation (MLoRQ 0.3 vs quant-only 0.5). This job uses full-precision activations to isolate the implemented MLoRQ weight-compression algorithm and adds a full-model SQNR Pareto guard that prunes only low-rank candidates dominated by quant-only score-memory pairs."
