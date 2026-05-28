@@ -23,3 +23,11 @@
 - The default manifest has two images per class and the split is one image per class per slice. That is intentionally balanced, but still small; top-1 can be noisy. The added top-5 and cross-entropy metrics should help, but the runner should watch for metric saturation or high variance.
 - The test evaluator can restrict methods to names present in train scores when `scoring/scores_train.json` exists. If a final test run is executed without a preceding train run, it falls back to method discovery.
 - `reference.json` now lists `top5_accuracy` and `cross_entropy`, while historical paper-reported result entries only contain the originally reported quantities. This is deliberate: the new metrics are for future scored artifacts, not paper-number agreement.
+
+## Runner Iteration Results
+
+- Ran `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` through `scripts/run.sh` on the existing final artifacts.
+- Final split score files use the reference experiment key `imagenet_component_ablation` and contain the referenced methods `full_precision_vit_s`, `hessian_aware_mp_vit_s`, and `mlorq_vit_s`.
+- The MLORQ reproduction is ahead of the compressed baseline on top-1 in both slices: 47.3 vs 41.2 on train, and 46.4 vs 43.8 on test.
+- Train/test gaps are small enough for this two-image-per-class slice: MLORQ top-1 changes by -0.9 points and cross-entropy is effectively unchanged.
+- `python validate.py` passes after restricting the final submitted run to named reference methods, avoiding an unreferenced extra checkpoint directory.
