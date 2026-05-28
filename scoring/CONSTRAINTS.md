@@ -2,7 +2,7 @@
 
 ## Model
 
-For the main ImageNet target, use the same pretrained transformer backbone named by the experiment. The primary reproduced setting is DeiT-B; Swin-B may be used as an additional setting when present in the score file. Do not replace the backbone with a larger or newer architecture to obtain accuracy gains. The paper evaluates post-training compression of fixed pretrained models, so changing the base model would change the problem.
+For the main ImageNet target, use the same pretrained transformer backbone named by the experiment. The paper's reference tables include DeiT-B, Swin-B, and ViT-S settings; the reproduced score in this workspace is the ViT-S component-ablation setting. Do not replace the backbone with a larger or newer architecture to obtain accuracy gains. The paper evaluates post-training compression of fixed pretrained models, so changing the base model would change the problem.
 
 ## Data
 

@@ -5,6 +5,7 @@
 - Paper analysis, benchmark definition, and reference metrics are populated for ImageNet transformer compression.
 - Implemented the core MLoRQ stages: Hessian-weighted low-rank SVD candidates, per-channel uniform quantization, Pareto frontier filtering, and memory-constrained global selection.
 - Implemented a quantization-only baseline and a method-agnostic evaluator that reads compressed model artifacts.
+- Continuation audit confirmed the saved MLoRQ artifact uses mixed low-rank/quantized assignments and the evaluator reads those artifacts independently from `method/`.
 
 ## Results
 
