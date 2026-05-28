@@ -6,6 +6,8 @@
 - Implemented the core MLoRQ stages: Hessian-weighted low-rank SVD candidates, per-channel uniform quantization, Pareto frontier filtering, and memory-constrained global selection.
 - Implemented a quantization-only baseline and a method-agnostic evaluator that reads compressed model artifacts.
 - Continuation audit confirmed the saved MLoRQ artifact uses mixed low-rank/quantized assignments and the evaluator reads those artifacts independently from `method/`.
+- The evaluator now recomputes compressed weight memory from per-layer `compression_summary.json` rows instead of trusting a single aggregate field, so the reported memory constraint is auditable from method artifacts.
+- `scripts/run.sh` is back to a fresh reproduction path: it regenerates baseline and MLoRQ artifacts before running the expanded split evaluation, rather than assuming ignored checkpoints already exist.
 - A stricter implementation audit found the previous code should remain at `method_runs`, not `core_claim`, because it used an activation-only Hessian proxy and non-paper quantization objectives. The next job uses label-free pseudo-label Hessian/Fisher diagonals, Hessian-weighted full-weight quantization, Eq. 13-style A-factor reconstruction quantization, and an ILP assignment path.
 - Continuation audit found and fixed a remaining fidelity issue in Hessian-aware SVD: the row weighting now follows Eq. 11's diagonal bound, `sum_j sqrt(H_ij)`, rather than the previous `sqrt(sum_j H_ij)` approximation.
 
@@ -73,3 +75,4 @@
 - Activation quantization is reproduced with deterministic per-token fake quantization on intermediate linear inputs during evaluation. This captures the paper's 4-bit compressed-activation constraint for scoring, but does not implement the optional RepQ/ERQ activation-correction refinements.
 - The current `core_claim` keeps activations at 32-bit for compressed models. This is not the paper's final ImageNet W/A protocol; it isolates the paper's central mixed low-rank plus mixed-precision weight assignment after repeated 4-bit activation-only simulations collapsed without RepQ/ERQ correction.
 - The current `core_claim_plus` is still a scaled weight-compression reproduction. It demonstrates the mixed low-rank plus quantization assignment benefit under a matched weight-memory budget on one-image-per-class and two-image-per-class ViT-S ImageNet subsets, but does not claim the paper's final 4-bit activation ImageNet result.
+- A final packaging audit removed generated job logs, trajectory files, and CUDA cache files from git tracking, and unignored the two small ViT-S ImageNet subset manifests used by the reproducibility scripts.

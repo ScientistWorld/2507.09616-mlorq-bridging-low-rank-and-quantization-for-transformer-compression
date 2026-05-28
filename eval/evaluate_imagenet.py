@@ -12,6 +12,7 @@ from torch.utils.data import DataLoader, Subset
 from torchvision import datasets
 
 from data.imagenet_subset import build_subset_manifest
+from eval.artifacts import read_weight_memory_pct
 
 
 def make_loader(model_name: str, data_root: Path, manifest: Path, samples_per_class: int, batch_size: int):
@@ -105,10 +106,7 @@ def accuracy(model, loader, device, activation_bits: int):
 
 
 def read_memory_pct(run_dir: Path | None) -> float:
-    if run_dir is None:
-        return 100.0
-    summary = json.loads((run_dir / "compression_summary.json").read_text())
-    return float(summary["actual_memory_pct"])
+    return read_weight_memory_pct(run_dir)
 
 
 def result_payload(top1_accuracy: float, memory_pct: float, activation_bits: int) -> dict[str, float]:

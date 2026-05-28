@@ -48,22 +48,23 @@ export COMPRESSED_ACTIVATION_BITS="32"
 export ACTIVATION_BITS="$COMPRESSED_ACTIVATION_BITS"
 export LOW_RANK_SCORE_MARGIN="0.0"
 
+echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS compressed_activation_bits=$COMPRESSED_ACTIVATION_BITS"
+test -f "$WEIGHTS"
+test -d "data/downloads/imagenet"
+mkdir -p tmp
+rm -rf "$CHECKPOINTS_ROOT" "$BASELINE_DIR" "$MLORQ_DIR"
+mkdir -p "$CHECKPOINTS_ROOT"
+printf '%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ') $MODEL_NAME $TARGET_MEMORY_PCT" > tmp/last_run_marker.txt
+
+echo "[run] regenerating baseline and MLoRQ artifacts, then scoring the one-image-per-class core experiment"
+bash scripts/reproduce.sh
+
 export EVAL_SAMPLES_PER_CLASS="2"
 export EVAL_MANIFEST_SAMPLES_PER_CLASS="$EVAL_SAMPLES_PER_CLASS"
 export MANIFEST="data/imagenet_val_subset_vits_2pc.json"
 export EXPERIMENT_NAME="imagenet_component_ablation"
 
-echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT eval_only=true eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS compressed_activation_bits=$COMPRESSED_ACTIVATION_BITS"
-test -f "$WEIGHTS"
-test -d "data/downloads/imagenet"
-test -f "$BASELINE_DIR/compressed_state.pt"
-test -f "$MLORQ_DIR/compressed_state.pt"
-mkdir -p tmp
-rm -rf "$CHECKPOINTS_ROOT"
-mkdir -p "$CHECKPOINTS_ROOT"
-printf '%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ') $MODEL_NAME $TARGET_MEMORY_PCT" > tmp/last_run_marker.txt
-
-echo "[run] evaluating existing artifacts on train/test split from two images per class"
+echo "[run] evaluating regenerated artifacts on train/test split from two images per class"
 rm -f scoring/scores_train.json scoring/scores_test.json tmp/eval_train/method_index.json tmp/eval_test/method_index.json
 bash scripts/evaluate_train.sh
 bash scripts/evaluate_test.sh

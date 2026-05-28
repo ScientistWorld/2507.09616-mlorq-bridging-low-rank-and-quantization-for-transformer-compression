@@ -1,9 +1,9 @@
-# This iteration completed the split evaluation job.
-# Once action is done, STOP immediately.
+# This iteration prepares a fresh-clone runnable reproduction job.
+# Once action is submitted, STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
-gpus: 0
-test: false
+action: submit
+gpus: 1
+test: true
 milestone: core_claim_plus
-notes: "Final verification passed for core_claim_plus. Documentation and scoring coefficients were tightened; validation passes and the gym is ready for the reduced 32-bit-activation ViT-S weight-compression benchmark."
+notes: "Run the refreshed scripts/run.sh entrypoint, which regenerates the Hessian-aware mixed-precision baseline and MLoRQ artifacts, scores the one-image-per-class core benchmark, and reruns the two-image-per-class split evaluation after packaging cleanup."

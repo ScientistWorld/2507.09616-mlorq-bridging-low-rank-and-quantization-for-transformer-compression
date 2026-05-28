@@ -30,6 +30,8 @@ checkpoints/
 data/downloads/
 !data/downloads/.gitkeep
 data/*_subset*.json
+!data/imagenet_val_subset_vits_1pc.json
+!data/imagenet_val_subset_vits_2pc.json
 
 # Container artifacts (multi-GB)
 environment/container.sif
@@ -230,6 +232,7 @@ core.*
 environment/overlay.img
 jobs/
 tmp/
+.nv/
 protocol.md
 *.egg-info
 core.[0-9]*

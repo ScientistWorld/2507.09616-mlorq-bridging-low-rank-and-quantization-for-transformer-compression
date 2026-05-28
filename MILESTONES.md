@@ -82,3 +82,8 @@
 - Job `23c076ed-67d` broadened the same completed artifacts to a two-image-per-class ImageNet validation subset without retraining or regenerating compressed outputs.
 - MLoRQ scored 46.85 top-1 versus 42.5 for the Hessian-aware mixed-precision baseline at the same approximately 9.3% weight-memory budget, while full precision scored 82.05.
 - The expansion supports the same weight-compression effect beyond the minimum one-image-per-class check. The remaining limitation is unchanged: compressed activations are evaluated at 32-bit rather than the paper's 4-bit RepQ/ERQ-corrected setting.
+
+### [2026-05-28 23:51] - core_claim_plus
+- Packaging audit kept the milestone at the reduced weight-compression `core_claim_plus`, not a paper-complete W/A claim.
+- Tightened evaluation to recompute memory from per-layer artifact rows, made `scripts/run.sh` regenerate artifacts before evaluation, and removed generated scheduler/cache files from git tracking.
+- The next submitted job reruns the fresh reproduction entrypoint to verify the final packaging path.
