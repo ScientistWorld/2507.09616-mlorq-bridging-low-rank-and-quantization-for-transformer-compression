@@ -47,3 +47,8 @@
 - Job `4a123721-e43` completed the full-model-SQNR rerun successfully, but still did not support `core_claim`: full precision was 82.8 top-1, Hessian-aware mixed precision was 56.8, and MLoRQ was 48.9 at approximately 9.3% weight memory.
 - Audit against the paper found the evaluator was still using full-precision activations for compressed runs even though the paper's ImageNet compressed experiments use 4-bit activations unless stated otherwise.
 - Added method-agnostic 4-bit activation fake-quantization to evaluation and kept the milestone at `method_runs` until a fresh evaluation-only job rewrites `scores.json` under the corrected activation protocol.
+
+### [2026-05-28 21:20] - method_runs
+- Evaluation-only job `54628b27-da9` completed successfully, but the first activation-quantized evaluator collapsed accuracy to near zero: Hessian-aware mixed precision was 0.2 top-1 and MLoRQ was 0.0.
+- Diagnosed the collapse as an evaluator modeling error: the hook quantized every linear output after accumulation, corrupting residual and normalization paths, instead of quantizing the linear input activation operand.
+- Switched activation fake-quantization to pre-linear input hooks and kept the milestone at `method_runs` pending a refreshed evaluation-only job.

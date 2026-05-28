@@ -57,21 +57,22 @@ def install_activation_quant_hooks(model, bits: int):
         return []
     handles = []
 
-    def make_hook(name: str):
-        def hook(_module, _inputs, output):
-            # Do not quantize final logits; the paper's activation constraint
-            # applies to intermediate feature tensors during compressed inference.
+    def make_pre_hook(name: str):
+        def hook(_module, inputs):
+            # Quantized linear inference uses low-precision input activations
+            # for the matrix multiply; the accumulated output is not itself
+            # clamped before residual/add/normalization paths.
             if name == "head":
-                return output
-            if torch.is_tensor(output):
-                return fake_quantize_activation(output, bits)
-            return output
+                return inputs
+            if not inputs or not torch.is_tensor(inputs[0]):
+                return inputs
+            return (fake_quantize_activation(inputs[0], bits), *inputs[1:])
 
         return hook
 
     for name, module in model.named_modules():
         if isinstance(module, torch.nn.Linear):
-            handles.append(module.register_forward_hook(make_hook(name)))
+            handles.append(module.register_forward_pre_hook(make_pre_hook(name)))
     return handles
 
 
