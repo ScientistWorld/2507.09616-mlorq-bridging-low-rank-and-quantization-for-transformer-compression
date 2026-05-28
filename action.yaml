@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Submit corrected ViT-S 9.3% MLoRQ experiment after audit and local validation; reruns fresh quant-only and MLoRQ artifacts with label-free Hessian/Fisher diagonals, Eq. 11 Hessian-aware SVD row scaling, Hessian-weighted quantization, A-factor reconstruction quantization, and ILP assignment."
+notes: "Resubmit corrected ViT-S 9.3% MLoRQ experiment; no fresh job artifacts were present, scripts are executable, and local validation passes. Reruns fresh quant-only and MLoRQ artifacts with label-free Hessian/Fisher diagonals, Eq. 11 Hessian-aware SVD row scaling, Hessian-weighted quantization, A-factor reconstruction quantization, and ILP assignment."
