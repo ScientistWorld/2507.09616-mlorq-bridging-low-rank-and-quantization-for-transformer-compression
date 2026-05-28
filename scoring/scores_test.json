@@ -1,6 +1,6 @@
 {
   "experiments": {
-    "imagenet_component_ablation_2pc": {
+    "imagenet_component_ablation": {
       "results": {
         "full_precision_vit_s": {
           "top1_accuracy": 81.8,
