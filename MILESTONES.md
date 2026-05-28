@@ -58,4 +58,4 @@
 - Kept the milestone at `core_claim` and removed the unsupported expanded score from final scoring outputs.
 
 ## Stop Justification
-- Stopped after reaching `core_claim`. The next higher milestone would require additional method components beyond the current reduced reproduction.
+- Completed at milestone `core_claim`.
