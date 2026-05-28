@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Improvements: added top-5 and cross-entropy metric triangulation to train/test evaluators; added required metric descriptions in reference.json; wrote DESIGN_NOTES.md. Notes: no train/test score stubs present; bash -n passed for both scripts."

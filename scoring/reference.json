@@ -7,19 +7,33 @@
       "metrics": {
         "top1_accuracy": {
           "higher_is_better": true,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Primary ImageNet top-1 classification accuracy for the evaluated compressed artifact."
+        },
+        "top5_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Secondary ImageNet top-5 accuracy that catches methods preserving broad class ranking even when top-1 is noisy."
+        },
+        "cross_entropy": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Mean validation cross-entropy, used to penalize confidently wrong shortcuts that can hide behind top-1 accuracy."
         },
         "weights_memory_pct": {
           "higher_is_better": false,
-          "coefficient": -0.5
+          "coefficient": -0.5,
+          "description": "Actual compressed weight memory as a percentage of the full-precision model memory."
         },
         "avg_weight_bits": {
           "higher_is_better": false,
-          "coefficient": -0.2
+          "coefficient": -0.2,
+          "description": "Average effective weight bit-width derived from the measured compressed weight memory."
         },
         "activation_bits": {
           "higher_is_better": false,
-          "coefficient": -0.1
+          "coefficient": -0.1,
+          "description": "Activation precision used during evaluation, preserving the paper's low-precision inference constraint."
         }
       },
       "results": {
@@ -81,19 +95,33 @@
       "metrics": {
         "top1_accuracy": {
           "higher_is_better": true,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Primary ImageNet top-1 classification accuracy for the evaluated compressed artifact."
+        },
+        "top5_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Secondary ImageNet top-5 accuracy that catches methods preserving broad class ranking even when top-1 is noisy."
+        },
+        "cross_entropy": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Mean validation cross-entropy, used to penalize confidently wrong shortcuts that can hide behind top-1 accuracy."
         },
         "weights_memory_pct": {
           "higher_is_better": false,
-          "coefficient": -0.5
+          "coefficient": -0.5,
+          "description": "Actual compressed weight memory as a percentage of the full-precision model memory."
         },
         "avg_weight_bits": {
           "higher_is_better": false,
-          "coefficient": -0.2
+          "coefficient": -0.2,
+          "description": "Average effective weight bit-width derived from the measured compressed weight memory."
         },
         "activation_bits": {
           "higher_is_better": false,
-          "coefficient": -0.1
+          "coefficient": -0.1,
+          "description": "Activation precision used during evaluation, preserving the paper's low-precision inference constraint."
         }
       },
       "results": {

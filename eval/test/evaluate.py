@@ -298,8 +298,10 @@ def install_activation_quant_hooks(model, bits: int):
     return handles
 
 
-def accuracy(model, loader, device, activation_bits: int) -> float:
+def classification_metrics(model, loader, device, activation_bits: int) -> dict[str, float]:
     top1 = 0
+    top5 = 0
+    nll = 0.0
     total = 0
     hooks = install_activation_quant_hooks(model, activation_bits)
     with torch.no_grad():
@@ -308,13 +310,20 @@ def accuracy(model, loader, device, activation_bits: int) -> float:
                 images = images.to(device)
                 labels = labels.to(device)
                 logits = model(images)
-                pred = logits.argmax(dim=1)
+                _, pred = logits.topk(5, dim=1)
                 total += labels.numel()
-                top1 += (pred == labels).sum().item()
+                top1 += (pred[:, 0] == labels).sum().item()
+                top5 += (pred == labels[:, None]).any(dim=1).sum().item()
+                nll += torch.nn.functional.cross_entropy(logits, labels, reduction="sum").item()
         finally:
             for handle in hooks:
                 handle.remove()
-    return 100.0 * top1 / max(total, 1)
+    denom = max(total, 1)
+    return {
+        "top1_accuracy": 100.0 * top1 / denom,
+        "top5_accuracy": 100.0 * top5 / denom,
+        "cross_entropy": nll / denom,
+    }
 
 
 def read_memory_pct(run_dir: Path | None) -> float:
@@ -324,9 +333,11 @@ def read_memory_pct(run_dir: Path | None) -> float:
     return float(summary["actual_memory_pct"])
 
 
-def result_payload(top1_accuracy: float, memory_pct: float, activation_bits: int) -> dict[str, float]:
+def result_payload(metrics: dict[str, float], memory_pct: float, activation_bits: int) -> dict[str, float]:
     return {
-        "top1_accuracy": top1_accuracy,
+        "top1_accuracy": metrics["top1_accuracy"],
+        "top5_accuracy": metrics["top5_accuracy"],
+        "cross_entropy": metrics["cross_entropy"],
         "weights_memory_pct": memory_pct,
         "avg_weight_bits": 32.0 * memory_pct / 100.0,
         "activation_bits": float(activation_bits),
@@ -381,8 +392,8 @@ def main() -> None:
     for method in methods:
         state_path = None if method.run_dir is None else method.run_dir / "compressed_state.pt"
         model = load_model(args.model_name, args.base_weights, state_path, device)
-        top1 = accuracy(model, loader, device, method.activation_bits)
-        mapped[method.name] = result_payload(top1, read_memory_pct(method.run_dir), method.activation_bits)
+        metrics = classification_metrics(model, loader, device, method.activation_bits)
+        mapped[method.name] = result_payload(metrics, read_memory_pct(method.run_dir), method.activation_bits)
 
     if args.scores.exists():
         payload = json.loads(args.scores.read_text())
