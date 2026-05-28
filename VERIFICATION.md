@@ -2,21 +2,21 @@
 
 ## Initial Assessment
 
-The workspace entered final verification at `core_claim_plus`. The claimed milestone is justified for the reduced benchmark that was actually reproduced: ViT-S ImageNet weight compression at about 9.3% weight memory with 32-bit activations. The main score shows the proposed compressed artifact outperforming the Hessian-aware mixed-precision ablation, and the expanded two-image-per-class check preserves the same ordering.
+The workspace entered final verification at `core_claim_plus`. The milestone is justified for the reduced benchmark that was actually reproduced: ViT-S ImageNet weight compression at about 9.3% weight memory with 32-bit activations. The main score shows the proposed compressed artifact outperforming the Hessian-aware mixed-precision ablation, and the train/test split scores preserve the same ordering.
 
 ## Issues Found
 
-- **Minor:** `scoring/reference.json` gave nonzero coefficients to `top5_accuracy` and `cross_entropy`, but the main `scores.json` / `scripts/evaluate.sh` contract does not emit those metrics consistently.
-- **Minor:** `scoring/CONSTRAINTS.md` still stated that compressed methods must use 4-bit activations, while the accepted reproduced result is explicitly a weight-compression setting with 32-bit activations and an `activation_bits` constraint metric.
-- **Cosmetic / external:** The live environment has read-only devtmpfs mounts over root `README.md` and `manifest.json`, which makes Git report them as modified and prevents hashing those paths. The committed repository content for those files remains intact, and the mounts cannot be unmounted without superuser privileges.
+- **Minor:** `scoring/EXPERIMENTS.md` documented the two-image-per-class expansion even though `scoring/scores.json` only scores `imagenet_component_ablation`. This could confuse from-scratch scientist agents about the actual gym baseline.
+- **Minor:** `action.yaml` was still set to submit a packaging smoke job from the previous iteration. For final verification, the correct terminal action is `done`.
+- **Cosmetic / external:** The live environment still reports local modifications in root `README.md` and `manifest.json`. These were pre-existing system/live-environment changes and were not part of the verification fixes.
 
 ## Fixes Applied
 
-- Set the `top5_accuracy` and `cross_entropy` coefficients to `0.0` and documented them as informational unless a future evaluator reports them consistently.
-- Updated `scoring/CONSTRAINTS.md` so activation precision must be reported and accounted for, rather than incorrectly requiring 4-bit activations for the current reproduced score.
-- Added `__pycache__/` ignore rules and removed generated Python cache directories.
-- Verified the two URLs in `scripts/download.sh` with `curl -I -L --max-time 15`; both resolved to HTTP 200.
-- Re-ran `python validate.py --compare` and shell syntax checks for the script entry points; all checks passed.
+- Trimmed `scoring/EXPERIMENTS.md` so it describes only the experiment present in `scoring/scores.json`.
+- Verified all `scripts/download.sh` URLs: the model URL and all 64 ImageNet validation shard URLs resolved to HTTP 200 with `curl -I -L --max-time 15`.
+- Confirmed `eval/` and `data/` do not import from `method/`, no committed code references `shared/`, train/test evaluation method keys match, and evaluation reads compressed artifacts.
+- Re-ran `python validate.py --compare`, `bash -n scripts/*.sh`, and `python -m compileall -q eval method data baseline`; all checks passed.
+- Set `action.yaml` to `done` with milestone `core_claim_plus`.
 
 ## Final Judgment
 

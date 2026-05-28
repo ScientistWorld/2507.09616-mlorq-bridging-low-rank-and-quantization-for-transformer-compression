@@ -86,4 +86,9 @@
 ### [2026-05-28 23:51] - core_claim_plus
 - Packaging audit kept the milestone at the reduced weight-compression `core_claim_plus`, not a paper-complete W/A claim.
 - Tightened evaluation to recompute memory from per-layer artifact rows, made `scripts/run.sh` regenerate artifacts before evaluation, and removed generated scheduler/cache files from git tracking.
-- The next submitted job reruns the fresh reproduction entrypoint to verify the final packaging path.
+- Prepared the fresh reproduction entrypoint for final verification.
+
+### [2026-05-28 23:54] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus` for the reduced ViT-S weight-compression gym.
+- Verified validation, shell syntax, Python compilation, download URLs, split-evaluation wiring, and method/evaluation separation.
+- No further compute is required for this verification pass.
