@@ -9,16 +9,16 @@
           "activation_bits": 32.0
         },
         "hessian_aware_mp_vit_s": {
-          "top1_accuracy": 0.5,
-          "weights_memory_pct": 9.289736393349438,
-          "avg_weight_bits": 2.97271564587182,
-          "activation_bits": 4.0
+          "top1_accuracy": 56.8,
+          "weights_memory_pct": 9.28129884894131,
+          "avg_weight_bits": 2.970015631661219,
+          "activation_bits": 32.0
         },
         "mlorq_vit_s": {
-          "top1_accuracy": 0.3,
-          "weights_memory_pct": 9.295176389086258,
-          "avg_weight_bits": 2.9744564445076027,
-          "activation_bits": 4.0
+          "top1_accuracy": 48.8,
+          "weights_memory_pct": 9.298506998721045,
+          "avg_weight_bits": 2.9755222395907346,
+          "activation_bits": 32.0
         }
       }
     }
