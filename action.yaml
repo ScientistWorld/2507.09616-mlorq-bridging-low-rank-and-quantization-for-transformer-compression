@@ -1,3 +1,9 @@
-action: done
+# This iteration writes files only — do NOT submit compute jobs.
+# Once you set action to 'done', STOP immediately.
+# Do NOT sleep, poll, or wait. The system reads this file
+# only after your turn ends.
+action: pending
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Reached core_claim_plus: MLoRQ beats the Hessian-aware mixed-precision baseline at ~9.3% weight memory on one-image-per-class and two-image-per-class ViT-S ImageNet subsets with 32-bit activations. The paper's 4-bit activation ImageNet setting remains unreproduced because RepQ/ERQ activation correction is not implemented; scores.json keeps only the reference-compatible core experiment, with expanded results documented in scoring/expanded_scores.json."
+notes: ""
