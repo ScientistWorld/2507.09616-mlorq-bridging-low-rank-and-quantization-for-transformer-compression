@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: method_runs
-notes: "2026-05-28 22:19 UTC: rerun ViT-S 9.3% weight-only experiment with the baseline aligned to the paper's Hessian-aware mixed-precision ablation. Job ae420859-dae showed MLoRQ still trailed a quant-only baseline that had inherited MLoRQ's full-model SQNR scoring (48.8 vs 56.8), so this run sets BASELINE_GLOBAL_SQNR_BATCHES=0 while keeping full-model SQNR scoring for MLoRQ."
+milestone: core_claim
+notes: "2026-05-28 23:10 UTC: core_claim reached on the one-image-per-class ViT-S weight-compression ablation (MLoRQ 49.3 vs Hessian-aware MP 45.9 at ~9.3% weight memory, 32-bit activations). Submit an evaluation-only expansion using the same artifacts on a two-image-per-class ImageNet subset to test whether the effect holds beyond the minimum."

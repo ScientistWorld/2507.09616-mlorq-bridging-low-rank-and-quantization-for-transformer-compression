@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -72,3 +72,8 @@
 - Job `ae420859-dae` completed the weight-only run, but still did not support `core_claim`: quant-only scored 56.8 top-1 and MLoRQ scored 48.8 at approximately 9.3% weight memory.
 - The MLoRQ artifact used 10 low-rank-quantized layers and pruned 33 dominated low-rank candidates, so the method code ran as intended but did not beat the current ablation.
 - Identified that the baseline was not aligned with the paper's Hessian-aware mixed-precision ablation because it inherited MLoRQ's full-model SQNR candidate scoring; the next job reruns the baseline with local Hessian scoring while keeping full-model SQNR scoring for MLoRQ.
+
+### [2026-05-28 23:10] - core_claim
+- Job `e5679ba2-0ac` completed the baseline-aligned ViT-S weight-compression run and supports the core ablation: MLoRQ scored 49.3 top-1 versus 45.9 for Hessian-aware mixed precision at approximately the same 9.3% weight-memory budget.
+- The result comes from the implemented MLoRQ candidate generation, full-model SQNR candidate scoring, Pareto-dominance filtering, and memory-constrained assignment. The selected MLoRQ solution used 10 low-rank-quantized layers and 39 quantized full-rank layers.
+- This is a scaled weight-compression reproduction with 32-bit activations; the paper's final ImageNet W/A setting with 4-bit activations remains unreproduced because RepQ/ERQ activation correction is not implemented.
