@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run corrected ViT-S 9.3% MLoRQ experiment with label-free Hessian/Fisher diagonals, Hessian-weighted quantization, A-factor reconstruction quantization, and ILP assignment."
+notes: "Submit corrected ViT-S 9.3% MLoRQ experiment after local validation; reruns quant-only baseline and MLoRQ with label-free Hessian/Fisher diagonals, Hessian-weighted quantization, A-factor reconstruction quantization, and ILP assignment."
