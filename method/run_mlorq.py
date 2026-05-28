@@ -14,7 +14,7 @@ from data.imagenet_subset import build_subset_manifest
 from method.mlorq_core import (
     apply_solution,
     build_candidates,
-    collect_layer_inputs,
+    collect_layer_statistics,
     iter_linear_layers,
     save_artifacts,
     solution_summary,
@@ -67,7 +67,7 @@ def main() -> None:
     bit_options = [int(x) for x in args.bit_options.split(",") if x]
     model = load_model(args.model_name, args.weights, device)
     loader = make_loader(args.model_name, args.data_root, "val", args.batch_size, args.manifest, args.samples_per_class, args.seed)
-    layer_inputs = collect_layer_inputs(model, loader, device, args.calib_batches)
+    layer_inputs, layer_hessians = collect_layer_statistics(model, loader, device, args.calib_batches)
     model_cpu = model.cpu()
 
     full_bits = sum(layer.weight.numel() * 32 for _, layer in iter_linear_layers(model_cpu))
@@ -78,9 +78,10 @@ def main() -> None:
         target_memory_pct=args.target_memory_pct,
         include_low_rank=not args.quant_only,
         rank_grid_size=args.rank_grid_size,
+        layer_hessians=layer_hessians,
     )
     solution = solve_memory_constrained(candidates, full_bits * args.target_memory_pct / 100.0)
-    compressed = apply_solution(model_cpu, solution, layer_inputs)
+    compressed = apply_solution(model_cpu, solution, layer_inputs, layer_hessians)
     summary = solution_summary(model_cpu, solution)
     compressed_bits = sum(row.memory_bits for row in summary)
     save_artifacts(

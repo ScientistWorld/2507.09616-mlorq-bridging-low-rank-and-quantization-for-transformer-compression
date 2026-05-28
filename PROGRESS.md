@@ -6,6 +6,7 @@
 - Implemented the core MLoRQ stages: Hessian-weighted low-rank SVD candidates, per-channel uniform quantization, Pareto frontier filtering, and memory-constrained global selection.
 - Implemented a quantization-only baseline and a method-agnostic evaluator that reads compressed model artifacts.
 - Continuation audit confirmed the saved MLoRQ artifact uses mixed low-rank/quantized assignments and the evaluator reads those artifacts independently from `method/`.
+- A stricter implementation audit found the previous code should remain at `method_runs`, not `core_claim`, because it used an activation-only Hessian proxy and non-paper quantization objectives. The next job uses label-free pseudo-label Hessian/Fisher diagonals, Hessian-weighted full-weight quantization, Eq. 13-style A-factor reconstruction quantization, and an ILP assignment path.
 
 ## Results
 
@@ -22,7 +23,8 @@
 
 ## Remaining
 
-- No required work remains for the minimum reproduction. Reaching higher milestones would require a stronger expanded setting, likely adding the paper's RepQ/ERQ or LoRAda refinement stages rather than only broadening this reduced evaluation.
+- Rerun the ViT-S 9.3% memory experiment with the more faithful MLoRQ implementation. Only claim `core_claim` if the new run beats the quant-only/Hessian-aware mixed-precision baseline at the same memory budget.
+- Reaching higher milestones would require a stronger expanded setting, likely adding the paper's RepQ/ERQ or LoRAda refinement stages rather than only broadening this reduced evaluation.
 
 ## Issues
 
@@ -34,6 +36,7 @@
 - Evaluation now merges newly computed experiments into `scoring/scores.json` instead of overwriting previous runs, so expanded experiments can be added without losing the core result.
 - The two-image-per-class compression rerun was too expensive for the current job envelope. The expansion now reuses the completed compressed artifacts and only broadens the evaluation subset. A partial non-reference experiment key from the killed job was removed from `scores.json` so validation stays compatible with `reference.json`.
 - The larger-subset evaluation did not preserve the MLoRQ advantage, so it is documented here but not used as a claimed milestone.
+- Current submitted revision intentionally rolls the milestone back to `method_runs` pending a new GPU result from the corrected implementation.
 
 ## Deviations from Paper
 

@@ -20,4 +20,4 @@ uv pip install --system \
   torch torchvision --index-url https://download.pytorch.org/whl/cu121
 
 uv pip install --system \
-  timm safetensors numpy pillow
+  timm safetensors numpy pillow scipy
