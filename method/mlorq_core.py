@@ -139,7 +139,9 @@ def _quantize_a_for_reconstruction(
 
 
 def _weighted_svd(weight: torch.Tensor, hessian_diag: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    row_scale = torch.sqrt(torch.clamp(hessian_diag.float(), min=1.0e-8).sum(dim=1))
+    # Paper Eq. 11 uses Q_l with diagonal entries sum_j D_ij, where
+    # D_ij is the square root of the diagonal Hessian term for W_ij.
+    row_scale = torch.sqrt(torch.clamp(hessian_diag.float(), min=1.0e-12)).sum(dim=1).clamp_min(1.0e-8)
     weighted = row_scale[:, None] * weight.float()
     u, s, vh = torch.linalg.svd(weighted, full_matrices=False)
     a_full = u / row_scale[:, None]

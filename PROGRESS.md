@@ -7,6 +7,7 @@
 - Implemented a quantization-only baseline and a method-agnostic evaluator that reads compressed model artifacts.
 - Continuation audit confirmed the saved MLoRQ artifact uses mixed low-rank/quantized assignments and the evaluator reads those artifacts independently from `method/`.
 - A stricter implementation audit found the previous code should remain at `method_runs`, not `core_claim`, because it used an activation-only Hessian proxy and non-paper quantization objectives. The next job uses label-free pseudo-label Hessian/Fisher diagonals, Hessian-weighted full-weight quantization, Eq. 13-style A-factor reconstruction quantization, and an ILP assignment path.
+- Continuation audit found and fixed a remaining fidelity issue in Hessian-aware SVD: the row weighting now follows Eq. 11's diagonal bound, `sum_j sqrt(H_ij)`, rather than the previous `sqrt(sum_j H_ij)` approximation.
 
 ## Results
 
@@ -37,6 +38,7 @@
 - The two-image-per-class compression rerun was too expensive for the current job envelope. The expansion now reuses the completed compressed artifacts and only broadens the evaluation subset. A partial non-reference experiment key from the killed job was removed from `scores.json` so validation stays compatible with `reference.json`.
 - The larger-subset evaluation did not preserve the MLoRQ advantage, so it is documented here but not used as a claimed milestone.
 - Current submitted revision intentionally rolls the milestone back to `method_runs` pending a new GPU result from the corrected implementation.
+- The corrected implementation now also uses the paper's row-wise Hessian bound for the SVD stage. Existing `scores.json` remains from the earlier constrained run and should be replaced by the submitted rerun before restoring `core_claim`.
 
 ## Deviations from Paper
 
