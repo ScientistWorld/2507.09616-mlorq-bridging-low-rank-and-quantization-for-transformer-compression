@@ -44,6 +44,7 @@
 - A subsequent continuation still found no new artifacts. The run, method, baseline, evaluator, data loader, and download shell/Python entry points pass syntax checks, so the next attempt is the same corrected ViT-S run submitted on a GPU test node for faster scheduling feedback.
 - Historical `jobs/` metadata confirms this workspace's action format has produced both normal and test GPU runs before. Since the recent submit markers still did not create new logs, `scripts/run.sh` now prints start/end timestamps, environment checks, GPU info, and writes `tmp/last_run_marker.txt` when execution begins. This should distinguish scheduler non-consumption from an early script/container failure on the next wake-up.
 - The diagnostic submission was also not consumed: there is no new job directory, no `tmp/last_run_marker.txt`, and no updated checkpoint or score timestamp. This is an external job-runner blockage rather than a method-code result. `action.yaml` remains a submit request for the corrected diagnostic ViT-S run.
+- Fresh audit after resume found the same artifact state. The method/eval packaging is structurally sound, but `CHECKLIST.md` incorrectly marked `core_claim` as complete; that is now unchecked until a post-fix corrected run produces supporting scores.
 
 ## Deviations from Paper
 

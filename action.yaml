@@ -1,8 +1,5 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "2026-05-28 19:45 UTC: repeat GPU test-node submit for corrected diagnostic ViT-S 9.3% MLoRQ experiment. Prior diagnostic submit was not consumed: no new jobs, logs, tmp/last_run_marker.txt, checkpoints, or scores. Run scripts/run.sh to emit diagnostics and rerun fresh quant-only and MLoRQ artifacts from the corrected implementation."
+notes: "2026-05-28 19:49 UTC: submit corrected diagnostic ViT-S 9.3% MLoRQ run. Current audit found no post-fix job, no tmp/last_run_marker.txt, and stale pre-fix scores only. Run scripts/run.sh to emit diagnostics and rerun fresh quant-only and MLoRQ artifacts from the corrected implementation."

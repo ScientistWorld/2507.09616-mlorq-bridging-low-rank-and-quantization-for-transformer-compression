@@ -32,3 +32,8 @@
 - The diagnostic test-node submission also was not consumed: no new job directory, no run marker, no logs, and no artifact timestamp changes appeared.
 - Validation still passes structurally, but `scores.json` remains the old pre-fix score file and is not accepted as evidence for `core_claim`.
 - Left `action.yaml` as a one-GPU test submission for the corrected diagnostic ViT-S run; further progress now depends on the external job runner consuming the submit action.
+
+### [2026-05-28 19:49] - method_runs
+- Fresh continuation audit again found no post-fix job, no diagnostic run marker, and no updated score/checkpoint artifacts.
+- Reviewed the current method and evaluator: the method implements MLoRQ-style Hessian/Fisher statistics, Hessian-aware SVD, quantized low-rank/full-rank candidates, Pareto filtering, and memory-constrained ILP/DP assignment; evaluation remains independent and artifact-based.
+- Fixed `CHECKLIST.md`, which incorrectly still had `core_claim` checked despite the current milestone and evidence being `method_runs`.
