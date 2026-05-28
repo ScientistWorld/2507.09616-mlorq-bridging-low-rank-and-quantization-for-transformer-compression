@@ -144,7 +144,7 @@ Evaluate on the standard validation split for the task: ImageNet validation for 
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `method_runs`.
