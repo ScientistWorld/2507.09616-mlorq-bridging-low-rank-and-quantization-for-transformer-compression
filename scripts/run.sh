@@ -27,6 +27,7 @@ export MODEL_NAME="vit_small_patch16_224.augreg_in21k_ft_in1k"
 export WEIGHTS="data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors"
 export BASELINE_DIR="checkpoints/quant_only_vit_small_3bit"
 export MLORQ_DIR="checkpoints/mlorq_vit_small_3bit"
+export CHECKPOINTS_ROOT="tmp/eval_named_checkpoints_only"
 export TARGET_MEMORY_PCT="9.3"
 export CALIB_BATCHES="2"
 export GLOBAL_SQNR_BATCHES="1"
@@ -58,6 +59,8 @@ test -d "data/downloads/imagenet"
 test -f "$BASELINE_DIR/compressed_state.pt"
 test -f "$MLORQ_DIR/compressed_state.pt"
 mkdir -p tmp
+rm -rf "$CHECKPOINTS_ROOT"
+mkdir -p "$CHECKPOINTS_ROOT"
 printf '%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ') $MODEL_NAME $TARGET_MEMORY_PCT" > tmp/last_run_marker.txt
 
 echo "[run] evaluating existing artifacts on train/test split from two images per class"

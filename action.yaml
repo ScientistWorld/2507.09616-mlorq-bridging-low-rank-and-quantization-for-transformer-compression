@@ -6,4 +6,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Rerun split evaluation after fixing experiment key to match scoring/reference.json."
+notes: "Rerun split evaluation with final named methods only so scores validate against reference.json."
