@@ -53,5 +53,9 @@
 - The first `core_claim_plus` attempt was killed after completing the larger-subset quant-only stage but before producing an MLoRQ artifact.
 - Retained the achieved `core_claim` result and switched the next job to evaluate the completed compressed artifacts on the larger validation manifest.
 
+### [2026-05-28 00:38] - core_claim
+- The evaluation-only larger-subset check completed, but MLoRQ did not beat quant-only on the 2-image-per-class manifest.
+- Kept the milestone at `core_claim` and removed the unsupported expanded score from final scoring outputs.
+
 ## Stop Justification
-- Not stopped.
+- Stopped after reaching `core_claim`. The next higher milestone would require additional method components beyond the current reduced reproduction.

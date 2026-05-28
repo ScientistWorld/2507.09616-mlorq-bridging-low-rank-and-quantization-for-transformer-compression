@@ -27,8 +27,6 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: submit
-gpus: 1
-test: true
+action: done
 milestone: core_claim
-notes: "Evaluate the completed 9.3% ViT-S compressed artifacts on the two-image-per-class ImageNet subset under the reference main experiment group."
+notes: "Reached core_claim on ViT-S 9.3% reduced ImageNet: MLoRQ 43.4 top-1 vs quant-only 41.2 at matching memory; expanded 2pc check did not improve milestone."

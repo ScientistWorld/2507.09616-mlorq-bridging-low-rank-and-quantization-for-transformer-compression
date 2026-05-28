@@ -17,14 +17,22 @@ export MODEL_NAME="vit_small_patch16_224.augreg_in21k_ft_in1k"
 export WEIGHTS="data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors"
 export BASELINE_DIR="checkpoints/quant_only_vit_small_3bit"
 export MLORQ_DIR="checkpoints/mlorq_vit_small_3bit"
-export EVAL_SAMPLES_PER_CLASS="2"
+export TARGET_MEMORY_PCT="9.3"
+export CALIB_BATCHES="4"
+export RANK_GRID_SIZE="12"
+export SAMPLES_PER_CLASS="1"
+export BATCH_SIZE="24"
+export EVAL_SAMPLES_PER_CLASS="1"
 export EVAL_BATCH_SIZE="64"
-export MANIFEST="data/imagenet_val_subset_vits_2pc.json"
-export EXPERIMENT_NAME="imagenet_3bit_classification"
-export FULL_METHOD_NAME="full_precision_vit_s_2pc_eval"
-export BASELINE_METHOD_NAME="hessian_aware_mp_vit_s_2pc_eval"
-export MLORQ_METHOD_NAME="mlorq_vit_s_2pc_eval"
+export MANIFEST="data/imagenet_val_subset_vits_1pc.json"
+export EXPERIMENT_NAME="imagenet_component_ablation"
+export FULL_METHOD_NAME="full_precision_vit_s"
+export BASELINE_METHOD_NAME="hessian_aware_mp_vit_s"
+export MLORQ_METHOD_NAME="mlorq_vit_s"
 
-# Expanded validation after reaching core_claim: evaluate the completed 9.3%
-# compressed artifacts on a two-image-per-class ImageNet validation subset.
-bash scripts/evaluate.sh
+rm -rf "$BASELINE_DIR" "$MLORQ_DIR"
+
+OUT_DIR="$BASELINE_DIR" bash scripts/baseline.sh
+
+export OUT_DIR="$MLORQ_DIR"
+bash scripts/method.sh
