@@ -23,13 +23,14 @@
 - Job `4a123721-e43` completed the full-model-SQNR candidate-scoring rerun cleanly. It improved MLoRQ from 36.6 to 48.9 top-1 on the one-image-per-class ViT-S check, but the quant-only/Hessian-aware mixed-precision baseline also improved to 56.8 top-1 at the same 9.3% weight-memory budget, so `core_claim` is still not reached.
 - Evaluation-only job `54628b27-da9` applied the first activation-quantized evaluator and completed successfully, but it collapsed the compressed scores to near zero: Hessian-aware mixed precision scored 0.2 top-1 and MLoRQ scored 0.0. This is treated as an evaluator bug rather than a valid scientific result.
 - Evaluation-only job `9bb75fcb-b91` tested pre-linear input activation quantization, but a whole-tensor activation scale still collapsed compressed scores: Hessian-aware mixed precision scored 0.3 top-1 and MLoRQ scored 0.0. This is also treated as an evaluator quantization-granularity bug rather than a valid scientific result.
+- Evaluation-only job `537207e0-d9e` used per-token activation scales and produced non-random constrained scores, but still failed the core claim: Hessian-aware mixed precision scored 4.0 top-1 and MLoRQ scored 2.7 at the same 9.3% weight-memory budget.
 - The first larger-subset expansion attempt was killed after writing the 2-image-per-class full-precision and quant-only scores, before MLoRQ compression completed.
 - The evaluation-only larger-subset check completed but did not support `core_claim_plus`: using the completed 9.3% artifacts on the 2-image-per-class manifest, MLoRQ scored 40.05 top-1 versus quant-only at 40.7. This expanded score was removed from final `scores.json` because it does not support the claim and used method names outside `reference.json`.
 
 ## Remaining
 
 - Rerun the ViT-S 9.3% memory experiment with the more faithful MLoRQ implementation. Only claim `core_claim` if the new run beats the quant-only/Hessian-aware mixed-precision baseline at the same memory budget.
-- Refresh `scoring/scores.json` with the corrected activation-quantized evaluator. The current score file records the failed whole-tensor activation-scale model from job `9bb75fcb-b91` and should be replaced by the next per-token activation-scale evaluation job.
+- Rerun compression with activation-aware full-model SQNR candidate scoring. The previous artifacts were selected using full-precision activations during candidate scoring, then evaluated with 4-bit activations, which created a selection/evaluation mismatch.
 - Reaching higher milestones would require a stronger expanded setting, likely adding the paper's RepQ/ERQ or LoRAda refinement stages rather than only broadening this reduced evaluation.
 
 ## Issues
@@ -56,7 +57,7 @@
 - A follow-up evaluation audit found that compressed artifacts were still being evaluated with full-precision activations. The paper's ImageNet compressed experiments use 4-bit activations unless otherwise stated, so the evaluator now records `activation_bits` and applies 4-bit fake quantization to intermediate linear-layer input operands for compressed runs.
 - The first activation-quantized evaluator used post-linear output hooks, which quantized accumulated projection outputs and then fed already-quantized tensors through residual and normalization paths. This is too destructive for a W/A quantized linear inference proxy. The evaluator now quantizes the input operand to each intermediate `Linear` module via pre-hooks and leaves the accumulated output in floating point.
 - The second activation-quantized evaluator still used one min/max scale for every token in the batch and sequence. The evaluator now quantizes each linear input row over its last dimension, avoiding cross-token outliers while preserving the 4-bit activation constraint.
-- The current `scripts/run.sh` is intentionally evaluation-only. It reuses the fresh artifacts from job `4a123721-e43` and rewrites scores under the corrected 4-bit compressed-activation protocol before any further compression reruns are attempted.
+- The per-token activation evaluator is no longer collapsing to random output, but the old MLoRQ artifact was selected with full-precision candidate scoring. Full-model SQNR candidate scoring now installs the same 4-bit activation pre-hooks used by the evaluator before the ILP, and `scripts/run.sh` is back to regenerating both baseline and MLoRQ artifacts.
 
 ## Deviations from Paper
 

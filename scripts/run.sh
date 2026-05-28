@@ -43,16 +43,19 @@ export MLORQ_METHOD_NAME="mlorq_vit_s"
 
 export FULL_ACTIVATION_BITS="32"
 export COMPRESSED_ACTIVATION_BITS="4"
+export ACTIVATION_BITS="$COMPRESSED_ACTIVATION_BITS"
 
-echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT calib_batches=$CALIB_BATCHES global_sqnr_batches=$GLOBAL_SQNR_BATCHES eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS compressed_activation_bits=$COMPRESSED_ACTIVATION_BITS"
+echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT calib_batches=$CALIB_BATCHES global_sqnr_batches=$GLOBAL_SQNR_BATCHES eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS compressed_activation_bits=$COMPRESSED_ACTIVATION_BITS candidate_activation_bits=$ACTIVATION_BITS"
 test -f "$WEIGHTS"
 test -d "data/downloads/imagenet"
 mkdir -p tmp
 printf '%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ') $MODEL_NAME $TARGET_MEMORY_PCT" > tmp/last_run_marker.txt
 
-test -f "$BASELINE_DIR/compressed_state.pt"
-test -f "$MLORQ_DIR/compressed_state.pt"
+rm -rf "$BASELINE_DIR" "$MLORQ_DIR"
 
-echo "[run] evaluating existing fresh artifacts with compressed activation quantization"
-bash scripts/evaluate.sh
+echo "[run] running activation-aware quant-only baseline"
+OUT_DIR="$BASELINE_DIR" bash scripts/baseline.sh
+
+echo "[run] running activation-aware MLoRQ method"
+OUT_DIR="$MLORQ_DIR" bash scripts/method.sh
 echo "[run] completed_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')"

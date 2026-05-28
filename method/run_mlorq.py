@@ -57,6 +57,7 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--calib-batches", type=int, default=4)
     parser.add_argument("--global-sqnr-batches", type=int, default=1)
+    parser.add_argument("--activation-bits", type=int, default=32)
     parser.add_argument("--rank-grid-size", type=int, default=12)
     parser.add_argument("--samples-per-class", type=int, default=1)
     parser.add_argument("--manifest", type=Path, default=Path("data/imagenet_val_subset.json"))
@@ -89,7 +90,7 @@ def main() -> None:
         num_candidates = sum(len(rows) for rows in candidates.values())
         print(
             f"[mlorq] scoring {num_candidates} Pareto candidates with full-model SQNR over "
-            f"{args.global_sqnr_batches} batches",
+            f"{args.global_sqnr_batches} batches at {args.activation_bits}-bit activations",
             flush=True,
         )
         score_candidates_global_sqnr(
@@ -100,6 +101,7 @@ def main() -> None:
             layer_inputs,
             layer_hessians,
             args.global_sqnr_batches,
+            activation_bits=args.activation_bits,
         )
         model_cpu = model_cpu.cpu()
     print("[mlorq] solving memory-constrained assignment", flush=True)
@@ -120,6 +122,7 @@ def main() -> None:
             "full_linear_weight_bits": full_bits,
             "method": "quant_only" if args.quant_only else "mlorq",
             "global_sqnr_batches": args.global_sqnr_batches,
+            "candidate_activation_bits": args.activation_bits,
             "candidate_count": sum(len(rows) for rows in candidates.values()),
             "inter_layer_score": "full_model_sqnr",
         },

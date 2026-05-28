@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "2026-05-28 21:19 UTC: evaluation-only rerun on fresh artifacts from job 4a123721-e43 after changing 4-bit activation quantization to pre-linear per-token input scales. Job 9bb75fcb-b91 still collapsed with whole-tensor input scales (0.3/0.0), so core_claim remains unclaimed until this corrected metric is checked."
+notes: "2026-05-28 21:24 UTC: fresh ViT-S 9.3% compression run with full-model SQNR candidate scoring performed under the same 4-bit per-token activation quantization used by evaluation. Job 537207e0-d9e produced non-random constrained scores but MLoRQ still trailed quant-only (2.7 vs 4.0), so core_claim remains unclaimed."

@@ -182,6 +182,42 @@ def _relative_output_error(layer: nn.Linear, compressed_weight: torch.Tensor, in
         return float((noise / signal).item())
 
 
+def _fake_quantize_activation(tensor: torch.Tensor, bits: int) -> torch.Tensor:
+    if bits >= 16:
+        return tensor
+    qmin = 0
+    qmax = (2**bits) - 1
+    x = tensor.float()
+    if x.ndim > 1:
+        amin = x.amin(dim=-1, keepdim=True)
+        amax = x.amax(dim=-1, keepdim=True)
+    else:
+        amin = x.amin()
+        amax = x.amax()
+    scale = (amax - amin).clamp_min(1.0e-8) / float(qmax - qmin)
+    quantized = torch.round((x - amin) / scale).clamp(qmin, qmax) * scale + amin
+    return quantized.to(dtype=tensor.dtype)
+
+
+def install_activation_quant_hooks(model: nn.Module, bits: int) -> list:
+    if bits >= 16:
+        return []
+    handles = []
+
+    def make_pre_hook(name: str):
+        def hook(_module, inputs):
+            if name == "head" or not inputs or not torch.is_tensor(inputs[0]):
+                return inputs
+            return (_fake_quantize_activation(inputs[0], bits), *inputs[1:])
+
+        return hook
+
+    for name, module in model.named_modules():
+        if isinstance(module, nn.Linear):
+            handles.append(module.register_forward_pre_hook(make_pre_hook(name)))
+    return handles
+
+
 def _candidate_weight_from_factors(
     cand: Candidate,
     layer: nn.Linear,
@@ -215,6 +251,7 @@ def score_candidates_global_sqnr(
     layer_inputs: dict[str, torch.Tensor],
     layer_hessians: dict[str, torch.Tensor],
     max_batches: int,
+    activation_bits: int = 32,
 ) -> None:
     """Score Pareto candidates by full-model SQNR, matching Algorithm 1.
 
@@ -236,36 +273,41 @@ def score_candidates_global_sqnr(
 
     model.to(device).eval()
     layers = dict(iter_linear_layers(model))
-    with torch.no_grad():
-        reference = [model(images).detach() for images in batches]
-        signal = sum(float(torch.sum(logits.float() * logits.float()).item()) for logits in reference)
-        signal = max(signal, 1.0e-12)
+    hooks = install_activation_quant_hooks(model, activation_bits)
+    try:
+        with torch.no_grad():
+            reference = [model(images).detach() for images in batches]
+            signal = sum(float(torch.sum(logits.float() * logits.float()).item()) for logits in reference)
+            signal = max(signal, 1.0e-12)
 
-        for name, layer_candidates in candidates.items():
-            layer = layers[name]
-            original = layer.weight.detach().clone()
-            weight_cpu = original.detach().cpu()
-            if name in layer_hessians:
-                hessian_diag = layer_hessians[name].detach().cpu().float().clamp_min(1.0e-12)
-            else:
-                inputs = layer_inputs[name]
-                hcol = torch.mean(inputs.reshape(-1, inputs.shape[-1]).float() ** 2, dim=0).clamp_min(1.0e-8)
-                hessian_diag = hcol[None, :].expand_as(weight_cpu).contiguous()
-            factors = None
-            if any(cand.kind == "low_rank_quant" for cand in layer_candidates):
-                a_full, b_full, _ = _weighted_svd(weight_cpu, hessian_diag)
-                factors = (a_full, b_full)
+            for name, layer_candidates in candidates.items():
+                layer = layers[name]
+                original = layer.weight.detach().clone()
+                weight_cpu = original.detach().cpu()
+                if name in layer_hessians:
+                    hessian_diag = layer_hessians[name].detach().cpu().float().clamp_min(1.0e-12)
+                else:
+                    inputs = layer_inputs[name]
+                    hcol = torch.mean(inputs.reshape(-1, inputs.shape[-1]).float() ** 2, dim=0).clamp_min(1.0e-8)
+                    hessian_diag = hcol[None, :].expand_as(weight_cpu).contiguous()
+                factors = None
+                if any(cand.kind == "low_rank_quant" for cand in layer_candidates):
+                    a_full, b_full, _ = _weighted_svd(weight_cpu, hessian_diag)
+                    factors = (a_full, b_full)
 
-            for cand in layer_candidates:
-                new_weight = _candidate_weight_from_factors(cand, layer, layer_inputs[name], hessian_diag, factors)
-                layer.weight.data.copy_(new_weight.to(device=device, dtype=layer.weight.dtype))
-                noise = 0.0
-                for images, base_logits in zip(batches, reference):
-                    logits = model(images).float()
-                    diff = logits - base_logits.float()
-                    noise += float(torch.sum(diff * diff).item())
-                cand.phi = -(noise / signal)
-                layer.weight.data.copy_(original)
+                for cand in layer_candidates:
+                    new_weight = _candidate_weight_from_factors(cand, layer, layer_inputs[name], hessian_diag, factors)
+                    layer.weight.data.copy_(new_weight.to(device=device, dtype=layer.weight.dtype))
+                    noise = 0.0
+                    for images, base_logits in zip(batches, reference):
+                        logits = model(images).float()
+                        diff = logits - base_logits.float()
+                        noise += float(torch.sum(diff * diff).item())
+                    cand.phi = -(noise / signal)
+                    layer.weight.data.copy_(original)
+    finally:
+        for hook in hooks:
+            hook.remove()
 
 
 def collect_layer_inputs(model: nn.Module, loader, device: torch.device, max_batches: int) -> dict[str, torch.Tensor]:

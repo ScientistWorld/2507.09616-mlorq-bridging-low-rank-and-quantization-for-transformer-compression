@@ -57,3 +57,8 @@
 - Evaluation-only job `9bb75fcb-b91` completed successfully, but pre-linear input activation quantization with a whole-tensor scale still collapsed compressed accuracy: Hessian-aware mixed precision was 0.3 top-1 and MLoRQ was 0.0.
 - Diagnosed the remaining evaluator issue as overly coarse activation scaling: one min/max pair was shared across all tokens in the batch and sequence.
 - Switched activation fake-quantization to per-token row scales on the last tensor dimension, keeping the 4-bit activation constraint while matching transformer linear activation quantization more closely.
+
+### [2026-05-28 21:31] - method_runs
+- Evaluation-only job `537207e0-d9e` completed successfully with per-token activation scales, but still did not support `core_claim`: Hessian-aware mixed precision was 4.0 top-1 and MLoRQ was 2.7 at approximately 9.3% weight memory.
+- The evaluator is now producing non-random constrained scores, so the next issue is method selection rather than evaluation mechanics.
+- Updated the full-model SQNR candidate scoring step to use the same 4-bit activation quantization as final evaluation, then switched `scripts/run.sh` back to a fresh baseline and MLoRQ compression run.
