@@ -1,9 +1,9 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
+# This iteration submits the split evaluation job.
+# Once action is submit, STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Improvements: added top-5 and cross-entropy metric triangulation to train/test evaluators; added required metric descriptions in reference.json; wrote DESIGN_NOTES.md. Notes: no train/test score stubs present; bash -n passed for both scripts."
+notes: "Run evaluate_train.sh and evaluate_test.sh against existing final checkpoints; populate split score files."

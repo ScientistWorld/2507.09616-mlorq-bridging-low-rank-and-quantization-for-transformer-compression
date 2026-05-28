@@ -59,6 +59,8 @@ test -f "$MLORQ_DIR/compressed_state.pt"
 mkdir -p tmp
 printf '%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ') $MODEL_NAME $TARGET_MEMORY_PCT" > tmp/last_run_marker.txt
 
-echo "[run] evaluating existing artifacts on two images per class"
-bash scripts/evaluate.sh
+echo "[run] evaluating existing artifacts on train/test split from two images per class"
+rm -f scoring/scores_train.json scoring/scores_test.json tmp/eval_train/method_index.json tmp/eval_test/method_index.json
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh
 echo "[run] completed_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
