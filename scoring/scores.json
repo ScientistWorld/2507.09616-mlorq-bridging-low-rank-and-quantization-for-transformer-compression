@@ -9,7 +9,7 @@
           "activation_bits": 32.0
         },
         "hessian_aware_mp_vit_s": {
-          "top1_accuracy": 0.2,
+          "top1_accuracy": 0.3,
           "weights_memory_pct": 9.28129884894131,
           "avg_weight_bits": 2.970015631661219,
           "activation_bits": 4.0
