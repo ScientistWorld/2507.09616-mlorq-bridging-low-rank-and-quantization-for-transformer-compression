@@ -1,0 +1,40 @@
+{
+  "experiments": {
+    "imagenet_component_ablation_2pc": {
+      "results": {
+        "full_precision_vit_s": {
+          "top1_accuracy": 82.3,
+          "top5_accuracy": 95.3,
+          "cross_entropy": 0.6749360885620117,
+          "weights_memory_pct": 100.0,
+          "avg_weight_bits": 32.0,
+          "activation_bits": 32.0
+        },
+        "hessian_aware_mp_vit_s": {
+          "top1_accuracy": 41.2,
+          "top5_accuracy": 66.1,
+          "cross_entropy": 2.7989345703125,
+          "weights_memory_pct": 9.289736393349438,
+          "avg_weight_bits": 2.97271564587182,
+          "activation_bits": 32.0
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 47.3,
+          "top5_accuracy": 72.6,
+          "cross_entropy": 2.46027799987793,
+          "weights_memory_pct": 9.298506998721045,
+          "avg_weight_bits": 2.9755222395907346,
+          "activation_bits": 32.0
+        },
+        "quant_only_vit_small_3bit_2pc": {
+          "top1_accuracy": 39.3,
+          "top5_accuracy": 65.9,
+          "cross_entropy": 2.871978584289551,
+          "weights_memory_pct": 9.289736393349438,
+          "avg_weight_bits": 2.97271564587182,
+          "activation_bits": 32.0
+        }
+      }
+    }
+  }
+}
