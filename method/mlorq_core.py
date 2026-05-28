@@ -310,6 +310,35 @@ def score_candidates_global_sqnr(
             hook.remove()
 
 
+def prune_low_rank_without_score_gain(candidates: dict[str, list[Candidate]], margin: float = 0.0) -> int:
+    """Drop low-rank choices dominated by full-rank quantization.
+
+    After replacing the local loss proxy with the paper's full-model SQNR
+    inter-layer score, a few candidates can become globally dominated even if
+    they survived the local Hessian Pareto filter. Removing those candidates is
+    equivalent to rerunning the Pareto filter on the score-memory pairs used by
+    the ILP: a low-rank candidate is pruned only when a quantized full-rank
+    candidate for the same layer has no larger memory and no worse score.
+    """
+    removed = 0
+    for name, rows in list(candidates.items()):
+        quant_candidates = [cand for cand in rows if cand.kind == "quant"]
+        if not quant_candidates:
+            continue
+        kept = []
+        for cand in rows:
+            dominated = cand.kind == "low_rank_quant" and any(
+                q.memory_bits <= cand.memory_bits and q.phi >= cand.phi + margin
+                for q in quant_candidates
+            )
+            if dominated:
+                removed += 1
+                continue
+            kept.append(cand)
+        candidates[name] = kept
+    return removed
+
+
 def collect_layer_inputs(model: nn.Module, loader, device: torch.device, max_batches: int) -> dict[str, torch.Tensor]:
     layers = iter_linear_layers(model)
     captured: dict[str, list[torch.Tensor]] = {name: [] for name, _ in layers}

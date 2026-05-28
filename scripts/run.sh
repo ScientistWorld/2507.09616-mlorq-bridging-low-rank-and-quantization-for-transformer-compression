@@ -42,10 +42,11 @@ export BASELINE_METHOD_NAME="hessian_aware_mp_vit_s"
 export MLORQ_METHOD_NAME="mlorq_vit_s"
 
 export FULL_ACTIVATION_BITS="32"
-export COMPRESSED_ACTIVATION_BITS="4"
+export COMPRESSED_ACTIVATION_BITS="32"
 export ACTIVATION_BITS="$COMPRESSED_ACTIVATION_BITS"
+export LOW_RANK_SCORE_MARGIN="0.0"
 
-echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT calib_batches=$CALIB_BATCHES global_sqnr_batches=$GLOBAL_SQNR_BATCHES eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS compressed_activation_bits=$COMPRESSED_ACTIVATION_BITS candidate_activation_bits=$ACTIVATION_BITS"
+echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT calib_batches=$CALIB_BATCHES global_sqnr_batches=$GLOBAL_SQNR_BATCHES eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS compressed_activation_bits=$COMPRESSED_ACTIVATION_BITS candidate_activation_bits=$ACTIVATION_BITS low_rank_score_margin=$LOW_RANK_SCORE_MARGIN"
 test -f "$WEIGHTS"
 test -d "data/downloads/imagenet"
 mkdir -p tmp
@@ -53,9 +54,9 @@ printf '%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ') $MODEL_NAME $TARGET_MEMORY_PCT" 
 
 rm -rf "$BASELINE_DIR" "$MLORQ_DIR"
 
-echo "[run] running activation-aware quant-only baseline"
+echo "[run] running weight-only quant-only baseline"
 OUT_DIR="$BASELINE_DIR" bash scripts/baseline.sh
 
-echo "[run] running activation-aware MLoRQ method"
+echo "[run] running weight-only MLoRQ method with full-model SQNR low-rank guard"
 OUT_DIR="$MLORQ_DIR" bash scripts/method.sh
 echo "[run] completed_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')"

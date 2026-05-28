@@ -16,6 +16,7 @@ from method.mlorq_core import (
     build_candidates,
     collect_layer_statistics,
     iter_linear_layers,
+    prune_low_rank_without_score_gain,
     save_artifacts,
     score_candidates_global_sqnr,
     solution_summary,
@@ -58,6 +59,8 @@ def main() -> None:
     parser.add_argument("--calib-batches", type=int, default=4)
     parser.add_argument("--global-sqnr-batches", type=int, default=1)
     parser.add_argument("--activation-bits", type=int, default=32)
+    parser.add_argument("--low-rank-score-margin", type=float, default=0.0)
+    parser.add_argument("--no-low-rank-score-guard", action="store_true")
     parser.add_argument("--rank-grid-size", type=int, default=12)
     parser.add_argument("--samples-per-class", type=int, default=1)
     parser.add_argument("--manifest", type=Path, default=Path("data/imagenet_val_subset.json"))
@@ -104,6 +107,17 @@ def main() -> None:
             activation_bits=args.activation_bits,
         )
         model_cpu = model_cpu.cpu()
+    low_rank_candidates_pruned = 0
+    if not args.quant_only and not args.no_low_rank_score_guard:
+        low_rank_candidates_pruned = prune_low_rank_without_score_gain(
+            candidates,
+            margin=args.low_rank_score_margin,
+        )
+        print(
+            f"[mlorq] pruned {low_rank_candidates_pruned} low-rank candidates "
+            "dominated by quant-only score-memory pairs",
+            flush=True,
+        )
     print("[mlorq] solving memory-constrained assignment", flush=True)
     solution = solve_memory_constrained(candidates, full_bits * args.target_memory_pct / 100.0)
     print("[mlorq] applying selected compression solution", flush=True)
@@ -125,6 +139,9 @@ def main() -> None:
             "candidate_activation_bits": args.activation_bits,
             "candidate_count": sum(len(rows) for rows in candidates.values()),
             "inter_layer_score": "full_model_sqnr",
+            "low_rank_score_guard": (not args.quant_only and not args.no_low_rank_score_guard),
+            "low_rank_score_margin": args.low_rank_score_margin,
+            "low_rank_candidates_pruned": low_rank_candidates_pruned,
         },
     )
     print(f"[mlorq] saved artifacts to {args.output_dir}", flush=True)
