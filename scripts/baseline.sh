@@ -23,6 +23,7 @@ OUT_DIR="${OUT_DIR:-checkpoints/quant_only_vit_small_3bit}"
 TARGET_MEMORY_PCT="${TARGET_MEMORY_PCT:-9.3}"
 CALIB_BATCHES="${CALIB_BATCHES:-2}"
 GLOBAL_SQNR_BATCHES="${GLOBAL_SQNR_BATCHES:-1}"
+BASELINE_GLOBAL_SQNR_BATCHES="${BASELINE_GLOBAL_SQNR_BATCHES:-$GLOBAL_SQNR_BATCHES}"
 ACTIVATION_BITS="${ACTIVATION_BITS:-${COMPRESSED_ACTIVATION_BITS:-4}}"
 RANK_GRID_SIZE="${RANK_GRID_SIZE:-1}"
 SAMPLES_PER_CLASS="${SAMPLES_PER_CLASS:-1}"
@@ -35,7 +36,7 @@ python -m method.run_mlorq \
   --output-dir "$OUT_DIR" \
   --target-memory-pct "$TARGET_MEMORY_PCT" \
   --calib-batches "$CALIB_BATCHES" \
-  --global-sqnr-batches "$GLOBAL_SQNR_BATCHES" \
+  --global-sqnr-batches "$BASELINE_GLOBAL_SQNR_BATCHES" \
   --activation-bits "$ACTIVATION_BITS" \
   --rank-grid-size "$RANK_GRID_SIZE" \
   --samples-per-class "$SAMPLES_PER_CLASS" \

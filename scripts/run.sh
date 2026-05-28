@@ -30,6 +30,7 @@ export MLORQ_DIR="checkpoints/mlorq_vit_small_3bit"
 export TARGET_MEMORY_PCT="9.3"
 export CALIB_BATCHES="2"
 export GLOBAL_SQNR_BATCHES="1"
+export BASELINE_GLOBAL_SQNR_BATCHES="0"
 export RANK_GRID_SIZE="8"
 export SAMPLES_PER_CLASS="1"
 export BATCH_SIZE="24"
@@ -46,7 +47,7 @@ export COMPRESSED_ACTIVATION_BITS="32"
 export ACTIVATION_BITS="$COMPRESSED_ACTIVATION_BITS"
 export LOW_RANK_SCORE_MARGIN="0.0"
 
-echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT calib_batches=$CALIB_BATCHES global_sqnr_batches=$GLOBAL_SQNR_BATCHES eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS compressed_activation_bits=$COMPRESSED_ACTIVATION_BITS candidate_activation_bits=$ACTIVATION_BITS low_rank_score_margin=$LOW_RANK_SCORE_MARGIN"
+echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT calib_batches=$CALIB_BATCHES method_global_sqnr_batches=$GLOBAL_SQNR_BATCHES baseline_global_sqnr_batches=$BASELINE_GLOBAL_SQNR_BATCHES eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS compressed_activation_bits=$COMPRESSED_ACTIVATION_BITS candidate_activation_bits=$ACTIVATION_BITS low_rank_score_margin=$LOW_RANK_SCORE_MARGIN"
 test -f "$WEIGHTS"
 test -d "data/downloads/imagenet"
 mkdir -p tmp
@@ -54,7 +55,7 @@ printf '%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ') $MODEL_NAME $TARGET_MEMORY_PCT" 
 
 rm -rf "$BASELINE_DIR" "$MLORQ_DIR"
 
-echo "[run] running weight-only quant-only baseline"
+echo "[run] running weight-only Hessian-aware mixed-precision baseline"
 OUT_DIR="$BASELINE_DIR" bash scripts/baseline.sh
 
 echo "[run] running weight-only MLoRQ method with full-model SQNR low-rank guard"

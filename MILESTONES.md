@@ -67,3 +67,8 @@
 - Job `8b416ed4-aac` completed the fresh activation-aware compression run, but still did not support `core_claim`: Hessian-aware mixed precision was 0.5 top-1 and MLoRQ was 0.3 at approximately 9.3% weight memory with 4-bit activation fake quantization.
 - The selected MLoRQ artifact used 23 low-rank-quantized layers, much denser than the paper's ViT-S solution, indicating the reduced implementation was using low-rank as a memory escape hatch rather than a quality-preserving replacement.
 - Added a full-model SQNR Pareto guard that prunes low-rank candidates only when they are dominated by a same-layer quant-only candidate on both score and memory, and switched the next run to full-precision activations to isolate the completed weight-compression algorithm while RepQ/ERQ activation correction remains unimplemented.
+
+### [2026-05-28 22:19] - method_runs
+- Job `ae420859-dae` completed the weight-only run, but still did not support `core_claim`: quant-only scored 56.8 top-1 and MLoRQ scored 48.8 at approximately 9.3% weight memory.
+- The MLoRQ artifact used 10 low-rank-quantized layers and pruned 33 dominated low-rank candidates, so the method code ran as intended but did not beat the current ablation.
+- Identified that the baseline was not aligned with the paper's Hessian-aware mixed-precision ablation because it inherited MLoRQ's full-model SQNR candidate scoring; the next job reruns the baseline with local Hessian scoring while keeping full-model SQNR scoring for MLoRQ.

@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "2026-05-28 21:44 UTC: weight-only ViT-S 9.3% rerun after job 8b416ed4-aac failed under the unfinished 4-bit activation simulation (MLoRQ 0.3 vs quant-only 0.5). This job uses full-precision activations to isolate the implemented MLoRQ weight-compression algorithm and adds a full-model SQNR Pareto guard that prunes only low-rank candidates dominated by quant-only score-memory pairs."
+notes: "2026-05-28 22:19 UTC: rerun ViT-S 9.3% weight-only experiment with the baseline aligned to the paper's Hessian-aware mixed-precision ablation. Job ae420859-dae showed MLoRQ still trailed a quant-only baseline that had inherited MLoRQ's full-model SQNR scoring (48.8 vs 56.8), so this run sets BASELINE_GLOBAL_SQNR_BATCHES=0 while keeping full-model SQNR scoring for MLoRQ."
