@@ -22,6 +22,7 @@ WEIGHTS="${WEIGHTS:-data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/mo
 OUT_DIR="${OUT_DIR:-checkpoints/quant_only_vit_small_3bit}"
 TARGET_MEMORY_PCT="${TARGET_MEMORY_PCT:-9.3}"
 CALIB_BATCHES="${CALIB_BATCHES:-2}"
+GLOBAL_SQNR_BATCHES="${GLOBAL_SQNR_BATCHES:-1}"
 RANK_GRID_SIZE="${RANK_GRID_SIZE:-1}"
 SAMPLES_PER_CLASS="${SAMPLES_PER_CLASS:-1}"
 BATCH_SIZE="${BATCH_SIZE:-32}"
@@ -33,6 +34,7 @@ python -m method.run_mlorq \
   --output-dir "$OUT_DIR" \
   --target-memory-pct "$TARGET_MEMORY_PCT" \
   --calib-batches "$CALIB_BATCHES" \
+  --global-sqnr-batches "$GLOBAL_SQNR_BATCHES" \
   --rank-grid-size "$RANK_GRID_SIZE" \
   --samples-per-class "$SAMPLES_PER_CLASS" \
   --batch-size "$BATCH_SIZE" \

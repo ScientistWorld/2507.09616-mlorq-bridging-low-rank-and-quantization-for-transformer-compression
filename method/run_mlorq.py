@@ -17,6 +17,7 @@ from method.mlorq_core import (
     collect_layer_statistics,
     iter_linear_layers,
     save_artifacts,
+    score_candidates_global_sqnr,
     solution_summary,
     solve_memory_constrained,
 )
@@ -55,6 +56,7 @@ def main() -> None:
     parser.add_argument("--bit-options", default="2,3,4,6,8")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--calib-batches", type=int, default=4)
+    parser.add_argument("--global-sqnr-batches", type=int, default=1)
     parser.add_argument("--rank-grid-size", type=int, default=12)
     parser.add_argument("--samples-per-class", type=int, default=1)
     parser.add_argument("--manifest", type=Path, default=Path("data/imagenet_val_subset.json"))
@@ -65,12 +67,15 @@ def main() -> None:
     torch.manual_seed(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     bit_options = [int(x) for x in args.bit_options.split(",") if x]
+    print(f"[mlorq] loading model {args.model_name}", flush=True)
     model = load_model(args.model_name, args.weights, device)
     loader = make_loader(args.model_name, args.data_root, "val", args.batch_size, args.manifest, args.samples_per_class, args.seed)
+    print(f"[mlorq] collecting Hessian/statistics over {args.calib_batches} batches", flush=True)
     layer_inputs, layer_hessians = collect_layer_statistics(model, loader, device, args.calib_batches)
     model_cpu = model.cpu()
 
     full_bits = sum(layer.weight.numel() * 32 for _, layer in iter_linear_layers(model_cpu))
+    print("[mlorq] building intra-layer Pareto candidates", flush=True)
     candidates = build_candidates(
         model_cpu,
         layer_inputs,
@@ -80,7 +85,26 @@ def main() -> None:
         rank_grid_size=args.rank_grid_size,
         layer_hessians=layer_hessians,
     )
+    if args.global_sqnr_batches > 0:
+        num_candidates = sum(len(rows) for rows in candidates.values())
+        print(
+            f"[mlorq] scoring {num_candidates} Pareto candidates with full-model SQNR over "
+            f"{args.global_sqnr_batches} batches",
+            flush=True,
+        )
+        score_candidates_global_sqnr(
+            model_cpu,
+            loader,
+            device,
+            candidates,
+            layer_inputs,
+            layer_hessians,
+            args.global_sqnr_batches,
+        )
+        model_cpu = model_cpu.cpu()
+    print("[mlorq] solving memory-constrained assignment", flush=True)
     solution = solve_memory_constrained(candidates, full_bits * args.target_memory_pct / 100.0)
+    print("[mlorq] applying selected compression solution", flush=True)
     compressed = apply_solution(model_cpu, solution, layer_inputs, layer_hessians)
     summary = solution_summary(model_cpu, solution)
     compressed_bits = sum(row.memory_bits for row in summary)
@@ -95,8 +119,12 @@ def main() -> None:
             "actual_memory_pct": 100.0 * compressed_bits / full_bits,
             "full_linear_weight_bits": full_bits,
             "method": "quant_only" if args.quant_only else "mlorq",
+            "global_sqnr_batches": args.global_sqnr_batches,
+            "candidate_count": sum(len(rows) for rows in candidates.values()),
+            "inter_layer_score": "full_model_sqnr",
         },
     )
+    print(f"[mlorq] saved artifacts to {args.output_dir}", flush=True)
 
 
 if __name__ == "__main__":

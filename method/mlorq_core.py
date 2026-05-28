@@ -182,6 +182,92 @@ def _relative_output_error(layer: nn.Linear, compressed_weight: torch.Tensor, in
         return float((noise / signal).item())
 
 
+def _candidate_weight_from_factors(
+    cand: Candidate,
+    layer: nn.Linear,
+    inputs: torch.Tensor,
+    hessian_diag: torch.Tensor,
+    factors: tuple[torch.Tensor, torch.Tensor] | None = None,
+) -> torch.Tensor:
+    weight = layer.weight.detach().cpu()
+    if cand.kind == "quant":
+        return _symmetric_quantize_per_channel(weight, int(cand.bits_w), error_weight=hessian_diag)
+    if factors is None:
+        a_full, b_full, _ = _weighted_svd(weight, hessian_diag)
+    else:
+        a_full, b_full = factors
+    return _low_rank_weight(
+        a_full,
+        b_full,
+        int(cand.rank),
+        int(cand.bits_a),
+        int(cand.bits_b),
+        weight,
+        hessian_diag,
+    )
+
+
+def score_candidates_global_sqnr(
+    model: nn.Module,
+    loader,
+    device: torch.device,
+    candidates: dict[str, list[Candidate]],
+    layer_inputs: dict[str, torch.Tensor],
+    layer_hessians: dict[str, torch.Tensor],
+    max_batches: int,
+) -> None:
+    """Score Pareto candidates by full-model SQNR, matching Algorithm 1.
+
+    The intra-layer Pareto stage is still based on the Hessian local loss.
+    Before the ILP assignment, the paper computes a global SQNR metric for
+    each remaining candidate. We do the same at reduced scale by swapping one
+    candidate into the model, measuring the output perturbation on calibration
+    images, and storing negative normalized MSE as ``Candidate.phi``.
+    """
+    if max_batches <= 0:
+        return
+    batches: list[torch.Tensor] = []
+    for idx, (images, _labels) in enumerate(loader):
+        if idx >= max_batches:
+            break
+        batches.append(images.to(device, non_blocking=True))
+    if not batches:
+        return
+
+    model.to(device).eval()
+    layers = dict(iter_linear_layers(model))
+    with torch.no_grad():
+        reference = [model(images).detach() for images in batches]
+        signal = sum(float(torch.sum(logits.float() * logits.float()).item()) for logits in reference)
+        signal = max(signal, 1.0e-12)
+
+        for name, layer_candidates in candidates.items():
+            layer = layers[name]
+            original = layer.weight.detach().clone()
+            weight_cpu = original.detach().cpu()
+            if name in layer_hessians:
+                hessian_diag = layer_hessians[name].detach().cpu().float().clamp_min(1.0e-12)
+            else:
+                inputs = layer_inputs[name]
+                hcol = torch.mean(inputs.reshape(-1, inputs.shape[-1]).float() ** 2, dim=0).clamp_min(1.0e-8)
+                hessian_diag = hcol[None, :].expand_as(weight_cpu).contiguous()
+            factors = None
+            if any(cand.kind == "low_rank_quant" for cand in layer_candidates):
+                a_full, b_full, _ = _weighted_svd(weight_cpu, hessian_diag)
+                factors = (a_full, b_full)
+
+            for cand in layer_candidates:
+                new_weight = _candidate_weight_from_factors(cand, layer, layer_inputs[name], hessian_diag, factors)
+                layer.weight.data.copy_(new_weight.to(device=device, dtype=layer.weight.dtype))
+                noise = 0.0
+                for images, base_logits in zip(batches, reference):
+                    logits = model(images).float()
+                    diff = logits - base_logits.float()
+                    noise += float(torch.sum(diff * diff).item())
+                cand.phi = -(noise / signal)
+                layer.weight.data.copy_(original)
+
+
 def collect_layer_inputs(model: nn.Module, loader, device: torch.device, max_batches: int) -> dict[str, torch.Tensor]:
     layers = iter_linear_layers(model)
     captured: dict[str, list[torch.Tensor]] = {name: [] for name, _ in layers}

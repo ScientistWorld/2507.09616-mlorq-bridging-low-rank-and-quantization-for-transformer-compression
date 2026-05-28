@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: method_runs
-notes: "2026-05-28 19:49 UTC: submit corrected diagnostic ViT-S 9.3% MLoRQ run. Current audit found no post-fix job, no tmp/last_run_marker.txt, and stale pre-fix scores only. Run scripts/run.sh to emit diagnostics and rerun fresh quant-only and MLoRQ artifacts from the corrected implementation."
+notes: "2026-05-28 20:50 UTC: rerun ViT-S 9.3% after adding Algorithm-1-style full-model SQNR candidate scoring before ILP. Previous completed job 889211d8-d1a ran cleanly but MLoRQ scored 36.6 vs quant-only 45.9, so core_claim is not reached yet."

@@ -37,3 +37,8 @@
 - Fresh continuation audit again found no post-fix job, no diagnostic run marker, and no updated score/checkpoint artifacts.
 - Reviewed the current method and evaluator: the method implements MLoRQ-style Hessian/Fisher statistics, Hessian-aware SVD, quantized low-rank/full-rank candidates, Pareto filtering, and memory-constrained ILP/DP assignment; evaluation remains independent and artifact-based.
 - Fixed `CHECKLIST.md`, which incorrectly still had `core_claim` checked despite the current milestone and evidence being `method_runs`.
+
+### [2026-05-28 20:49] - method_runs
+- Corrected diagnostic job `889211d8-d1a` completed successfully, but did not support `core_claim`: full precision was 82.8 top-1, Hessian-aware mixed precision was 45.9, and MLoRQ was 36.6 at approximately 9.3% memory.
+- Inspection showed the implementation still used isolated layer-output error for inter-layer candidate scoring, while Algorithm 1 scores Pareto candidates with full-model SQNR before the ILP.
+- Added reduced-scale full-model SQNR candidate scoring and kept the milestone at `method_runs` pending a fresh rerun.

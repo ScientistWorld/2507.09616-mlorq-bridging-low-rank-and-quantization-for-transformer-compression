@@ -75,53 +75,66 @@
         "weights_memory_pct": {
           "higher_is_better": false,
           "coefficient": -0.5
+        },
+        "avg_weight_bits": {
+          "higher_is_better": false,
+          "coefficient": -0.2
         }
       },
       "results": {
         "full_precision_vit_s": {
           "type": "baseline",
           "top1_accuracy": 81.39,
-          "weights_memory_pct": 100.0
+          "weights_memory_pct": 100.0,
+          "avg_weight_bits": 32.0
         },
         "disabled_hessian_loss_deit_b": {
           "type": "baseline",
           "top1_accuracy": 76.1,
-          "weights_memory_pct": 9.3
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
         },
         "naive_adaptive_rounding_deit_b": {
           "type": "baseline",
           "top1_accuracy": 52.55,
-          "weights_memory_pct": 9.3
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
         },
         "hessian_aware_mp_deit_b": {
           "type": "baseline",
           "top1_accuracy": 70.04,
-          "weights_memory_pct": 9.3
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
         },
         "mlorq_deit_b": {
           "type": "proposed",
           "top1_accuracy": 76.12,
-          "weights_memory_pct": 9.3
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
         },
         "disabled_hessian_loss_vit_s": {
           "type": "baseline",
           "top1_accuracy": 39.64,
-          "weights_memory_pct": 9.3
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
         },
         "naive_adaptive_rounding_vit_s": {
           "type": "baseline",
           "top1_accuracy": 37.76,
-          "weights_memory_pct": 9.3
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
         },
         "hessian_aware_mp_vit_s": {
           "type": "baseline",
           "top1_accuracy": 29.73,
-          "weights_memory_pct": 9.3
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
         },
         "mlorq_vit_s": {
           "type": "proposed",
           "top1_accuracy": 46.55,
-          "weights_memory_pct": 9.3
+          "weights_memory_pct": 9.3,
+          "avg_weight_bits": 3.0
         }
       }
     }
