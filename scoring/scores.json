@@ -4,15 +4,18 @@
       "results": {
         "full_precision_vit_s": {
           "top1_accuracy": 82.8,
-          "weights_memory_pct": 100.0
+          "weights_memory_pct": 100.0,
+          "avg_weight_bits": 32.0
         },
         "hessian_aware_mp_vit_s": {
-          "top1_accuracy": 41.2,
-          "weights_memory_pct": 9.289736393349438
+          "top1_accuracy": 45.9,
+          "weights_memory_pct": 9.289736393349438,
+          "avg_weight_bits": 2.97271564587182
         },
         "mlorq_vit_s": {
-          "top1_accuracy": 43.4,
-          "weights_memory_pct": 9.290624555918715
+          "top1_accuracy": 36.6,
+          "weights_memory_pct": 9.296619653261333,
+          "avg_weight_bits": 2.9749182890436265
         }
       }
     }
