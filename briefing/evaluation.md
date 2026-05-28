@@ -7,6 +7,7 @@
 - **GLUE task metrics**: task-standard metrics such as accuracy, F1, Matthews correlation, and correlation scores; higher is better.
 - **Weights memory (%)**: compressed model weight storage divided by full-precision weight storage; lower is better and must not exceed the experiment target.
 - **Average weight bits**: equivalent average precision implied by the weight-memory target; lower is better when accuracy is held fixed.
+- **Activation bits**: activation precision used during inference; compressed ImageNet experiments use 4-bit activations unless the paper states otherwise, while full precision uses 32-bit activations.
 
 ## Baselines and Targets
 

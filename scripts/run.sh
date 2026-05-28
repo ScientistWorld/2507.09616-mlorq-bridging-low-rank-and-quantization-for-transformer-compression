@@ -41,18 +41,18 @@ export FULL_METHOD_NAME="full_precision_vit_s"
 export BASELINE_METHOD_NAME="hessian_aware_mp_vit_s"
 export MLORQ_METHOD_NAME="mlorq_vit_s"
 
-echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT calib_batches=$CALIB_BATCHES global_sqnr_batches=$GLOBAL_SQNR_BATCHES eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS"
+export FULL_ACTIVATION_BITS="32"
+export COMPRESSED_ACTIVATION_BITS="4"
+
+echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT calib_batches=$CALIB_BATCHES global_sqnr_batches=$GLOBAL_SQNR_BATCHES eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS compressed_activation_bits=$COMPRESSED_ACTIVATION_BITS"
 test -f "$WEIGHTS"
 test -d "data/downloads/imagenet"
 mkdir -p tmp
 printf '%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ') $MODEL_NAME $TARGET_MEMORY_PCT" > tmp/last_run_marker.txt
 
-rm -rf "$BASELINE_DIR" "$MLORQ_DIR"
+test -f "$BASELINE_DIR/compressed_state.pt"
+test -f "$MLORQ_DIR/compressed_state.pt"
 
-echo "[run] running quant-only baseline"
-OUT_DIR="$BASELINE_DIR" bash scripts/baseline.sh
-
-export OUT_DIR="$MLORQ_DIR"
-echo "[run] running MLoRQ method"
-bash scripts/method.sh
+echo "[run] evaluating existing fresh artifacts with compressed activation quantization"
+bash scripts/evaluate.sh
 echo "[run] completed_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')"

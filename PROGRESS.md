@@ -20,12 +20,14 @@
 - The size-weighted log-SQNR run completed, but still failed the core claim: full precision scored 82.8 top-1, quant-only scored 22.3 top-1 at 9.30% memory, and MLoRQ scored 0.2 top-1 at 9.29% memory. Its solution selected low-rank replacements for most large layers at less than an equivalent 2-bit memory footprint, which destroyed the model.
 - The constrained low-rank ViT-S run reached `core_claim`: full precision scored 82.8 top-1, quant-only scored 41.2 top-1 at 9.29% memory, and MLoRQ scored 43.4 top-1 at 9.29% memory. The MLoRQ solution used seven low-rank-quantized layers and quantized the remaining linear layers.
 - The fresh post-fix diagnostic job `889211d8-d1a` did not reproduce the core claim: full precision scored 82.8 top-1, Hessian-aware mixed precision scored 45.9 top-1 at 9.29% memory, and MLoRQ scored 36.6 top-1 at 9.30% memory. These scores are now treated as the current real result, and the milestone remains `method_runs`.
+- Job `4a123721-e43` completed the full-model-SQNR candidate-scoring rerun cleanly. It improved MLoRQ from 36.6 to 48.9 top-1 on the one-image-per-class ViT-S check, but the quant-only/Hessian-aware mixed-precision baseline also improved to 56.8 top-1 at the same 9.3% weight-memory budget, so `core_claim` is still not reached.
 - The first larger-subset expansion attempt was killed after writing the 2-image-per-class full-precision and quant-only scores, before MLoRQ compression completed.
 - The evaluation-only larger-subset check completed but did not support `core_claim_plus`: using the completed 9.3% artifacts on the 2-image-per-class manifest, MLoRQ scored 40.05 top-1 versus quant-only at 40.7. This expanded score was removed from final `scores.json` because it does not support the claim and used method names outside `reference.json`.
 
 ## Remaining
 
 - Rerun the ViT-S 9.3% memory experiment with the more faithful MLoRQ implementation. Only claim `core_claim` if the new run beats the quant-only/Hessian-aware mixed-precision baseline at the same memory budget.
+- Refresh `scoring/scores.json` with the activation-quantized evaluator. The current score file predates the `activation_bits` metric and is retained only as a diagnostic record until the next evaluation job completes.
 - Reaching higher milestones would require a stronger expanded setting, likely adding the paper's RepQ/ERQ or LoRAda refinement stages rather than only broadening this reduced evaluation.
 
 ## Issues
@@ -48,8 +50,12 @@
 - Fresh audit after resume found the same artifact state. The method/eval packaging is structurally sound, but `CHECKLIST.md` incorrectly marked `core_claim` as complete; that is now unchecked until a post-fix corrected run produces supporting scores.
 - Job `889211d8-d1a` finally ran the corrected diagnostic pipeline to completion. It produced fresh post-fix scores, but MLoRQ was worse than the quant-only/Hessian-aware mixed-precision baseline, so `core_claim` remains unclaimed.
 - The next revision adds the paper's missing inter-layer candidate metric: after local Hessian Pareto filtering, candidates are scored by full-model SQNR on calibration batches before solving the ILP. This replaces the previous isolated layer-output proxy that selected nine low-rank layers for ViT-S, while the paper's ViT-S 3-bit solution uses low-rank much more sparingly.
+- The reported scratch paths for job `4a123721-e43` were not mounted at the exact prompt path, but the mirrored logs under `jobs/4a123721-e43/` confirmed successful execution and the score/checkpoint timestamps were updated.
+- A follow-up evaluation audit found that compressed artifacts were still being evaluated with full-precision activations. The paper's ImageNet compressed experiments use 4-bit activations unless otherwise stated, so the evaluator now records `activation_bits` and applies 4-bit fake quantization to intermediate linear-layer outputs for compressed runs.
+- The current `scripts/run.sh` is intentionally evaluation-only. It reuses the fresh artifacts from job `4a123721-e43` and rewrites scores under the corrected 4-bit compressed-activation protocol before any further compression reruns are attempted.
 
 ## Deviations from Paper
 
 - First smoke job uses DeiT-tiny and a small ImageNet validation subset instead of the paper's full ViT-S/DeiT-B/Swin-B experiments. This is a scale-down for runtime validation only; the computational steps remain MLoRQ's candidate search and assignment procedure.
 - The initial implementation omits RepQ/ERQ activation correction and LoRAda adaptive rounding. The current target is to verify the core mixed low-rank and quantization allocation before extending to those optional/refinement stages.
+- Activation quantization is reproduced with deterministic per-tensor fake quantization on intermediate linear outputs during evaluation. This captures the paper's 4-bit compressed-activation constraint for scoring, but does not implement the optional RepQ/ERQ activation-correction refinements.

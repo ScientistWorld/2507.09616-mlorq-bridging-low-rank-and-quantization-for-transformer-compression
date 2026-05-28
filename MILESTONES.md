@@ -42,3 +42,8 @@
 - Corrected diagnostic job `889211d8-d1a` completed successfully, but did not support `core_claim`: full precision was 82.8 top-1, Hessian-aware mixed precision was 45.9, and MLoRQ was 36.6 at approximately 9.3% memory.
 - Inspection showed the implementation still used isolated layer-output error for inter-layer candidate scoring, while Algorithm 1 scores Pareto candidates with full-model SQNR before the ILP.
 - Added reduced-scale full-model SQNR candidate scoring and kept the milestone at `method_runs` pending a fresh rerun.
+
+### [2026-05-28 21:12] - method_runs
+- Job `4a123721-e43` completed the full-model-SQNR rerun successfully, but still did not support `core_claim`: full precision was 82.8 top-1, Hessian-aware mixed precision was 56.8, and MLoRQ was 48.9 at approximately 9.3% weight memory.
+- Audit against the paper found the evaluator was still using full-precision activations for compressed runs even though the paper's ImageNet compressed experiments use 4-bit activations unless stated otherwise.
+- Added method-agnostic 4-bit activation fake-quantization to evaluation and kept the milestone at `method_runs` until a fresh evaluation-only job rewrites `scores.json` under the corrected activation protocol.

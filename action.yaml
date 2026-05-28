@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: false
+test: true
 milestone: method_runs
-notes: "2026-05-28 20:50 UTC: rerun ViT-S 9.3% after adding Algorithm-1-style full-model SQNR candidate scoring before ILP. Previous completed job 889211d8-d1a ran cleanly but MLoRQ scored 36.6 vs quant-only 45.9, so core_claim is not reached yet."
+notes: "2026-05-28 21:12 UTC: evaluation-only rerun on fresh artifacts from job 4a123721-e43 after adding paper-matched 4-bit compressed activation fake quantization and activation_bits scoring. Previous full-activation eval had MLoRQ 48.9 vs quant-only 56.8, so core_claim remains unclaimed until this metric is checked."

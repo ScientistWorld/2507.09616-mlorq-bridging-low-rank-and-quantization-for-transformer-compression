@@ -39,19 +39,60 @@ def load_model(model_name: str, base_weights: Path, state_path: Path | None, dev
     return model.to(device).eval()
 
 
-def accuracy(model, loader, device):
+def fake_quantize_activation(tensor: torch.Tensor, bits: int) -> torch.Tensor:
+    if bits >= 16:
+        return tensor
+    qmin = 0
+    qmax = (2**bits) - 1
+    x = tensor.float()
+    amin = x.amin()
+    amax = x.amax()
+    scale = (amax - amin).clamp_min(1.0e-8) / float(qmax - qmin)
+    quantized = torch.round((x - amin) / scale).clamp(qmin, qmax) * scale + amin
+    return quantized.to(dtype=tensor.dtype)
+
+
+def install_activation_quant_hooks(model, bits: int):
+    if bits >= 16:
+        return []
+    handles = []
+
+    def make_hook(name: str):
+        def hook(_module, _inputs, output):
+            # Do not quantize final logits; the paper's activation constraint
+            # applies to intermediate feature tensors during compressed inference.
+            if name == "head":
+                return output
+            if torch.is_tensor(output):
+                return fake_quantize_activation(output, bits)
+            return output
+
+        return hook
+
+    for name, module in model.named_modules():
+        if isinstance(module, torch.nn.Linear):
+            handles.append(module.register_forward_hook(make_hook(name)))
+    return handles
+
+
+def accuracy(model, loader, device, activation_bits: int):
     top1 = 0
     top5 = 0
     total = 0
+    hooks = install_activation_quant_hooks(model, activation_bits)
     with torch.no_grad():
-        for images, labels in loader:
-            images = images.to(device)
-            labels = labels.to(device)
-            logits = model(images)
-            _, pred = logits.topk(5, dim=1)
-            total += labels.numel()
-            top1 += (pred[:, 0] == labels).sum().item()
-            top5 += (pred == labels[:, None]).any(dim=1).sum().item()
+        try:
+            for images, labels in loader:
+                images = images.to(device)
+                labels = labels.to(device)
+                logits = model(images)
+                _, pred = logits.topk(5, dim=1)
+                total += labels.numel()
+                top1 += (pred[:, 0] == labels).sum().item()
+                top5 += (pred == labels[:, None]).any(dim=1).sum().item()
+        finally:
+            for handle in hooks:
+                handle.remove()
     return 100.0 * top1 / max(total, 1), 100.0 * top5 / max(total, 1), total
 
 
@@ -62,11 +103,12 @@ def read_memory_pct(run_dir: Path | None) -> float:
     return float(summary["actual_memory_pct"])
 
 
-def result_payload(top1_accuracy: float, memory_pct: float) -> dict[str, float]:
+def result_payload(top1_accuracy: float, memory_pct: float, activation_bits: int) -> dict[str, float]:
     return {
         "top1_accuracy": top1_accuracy,
         "weights_memory_pct": memory_pct,
         "avg_weight_bits": 32.0 * memory_pct / 100.0,
+        "activation_bits": float(activation_bits),
     }
 
 
@@ -101,6 +143,8 @@ def main() -> None:
     parser.add_argument("--full-method-name", default="full_precision_vit_s")
     parser.add_argument("--baseline-method-name", default="hessian_aware_mp_vit_s")
     parser.add_argument("--mlorq-method-name", default="mlorq_vit_s")
+    parser.add_argument("--full-activation-bits", type=int, default=32)
+    parser.add_argument("--compressed-activation-bits", type=int, default=4)
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -115,24 +159,32 @@ def main() -> None:
         if run_dir is not None and not is_compatible_run(run_dir, args.model_name):
             continue
         model = load_model(args.model_name, args.base_weights, state_path, device)
-        top1, top5, n = accuracy(model, loader, device)
+        activation_bits = args.full_activation_bits if run_dir is None else args.compressed_activation_bits
+        top1, top5, n = accuracy(model, loader, device, activation_bits)
         results[method] = {
             "top1_accuracy": top1,
             "top5_accuracy": top5,
             "weights_memory_pct": read_memory_pct(run_dir),
+            "activation_bits": activation_bits,
         }
     mapped = {}
     if "full_precision" in results:
         mapped[args.full_method_name] = result_payload(
-            results["full_precision"]["top1_accuracy"], results["full_precision"]["weights_memory_pct"]
+            results["full_precision"]["top1_accuracy"],
+            results["full_precision"]["weights_memory_pct"],
+            results["full_precision"]["activation_bits"],
         )
     if "quant_only" in results:
         mapped[args.baseline_method_name] = result_payload(
-            results["quant_only"]["top1_accuracy"], results["quant_only"]["weights_memory_pct"]
+            results["quant_only"]["top1_accuracy"],
+            results["quant_only"]["weights_memory_pct"],
+            results["quant_only"]["activation_bits"],
         )
     if "mlorq" in results:
         mapped[args.mlorq_method_name] = result_payload(
-            results["mlorq"]["top1_accuracy"], results["mlorq"]["weights_memory_pct"]
+            results["mlorq"]["top1_accuracy"],
+            results["mlorq"]["weights_memory_pct"],
+            results["mlorq"]["activation_bits"],
         )
     if args.scores.exists():
         payload = json.loads(args.scores.read_text())

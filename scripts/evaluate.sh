@@ -37,6 +37,8 @@ EXPERIMENT_NAME="${EXPERIMENT_NAME:-imagenet_component_ablation}"
 FULL_METHOD_NAME="${FULL_METHOD_NAME:-full_precision_vit_s}"
 BASELINE_METHOD_NAME="${BASELINE_METHOD_NAME:-hessian_aware_mp_vit_s}"
 MLORQ_METHOD_NAME="${MLORQ_METHOD_NAME:-mlorq_vit_s}"
+FULL_ACTIVATION_BITS="${FULL_ACTIVATION_BITS:-32}"
+COMPRESSED_ACTIVATION_BITS="${COMPRESSED_ACTIVATION_BITS:-4}"
 
 python -m eval.evaluate_imagenet \
   --model-name "$MODEL_NAME" \
@@ -49,4 +51,6 @@ python -m eval.evaluate_imagenet \
   --experiment-name "$EXPERIMENT_NAME" \
   --full-method-name "$FULL_METHOD_NAME" \
   --baseline-method-name "$BASELINE_METHOD_NAME" \
-  --mlorq-method-name "$MLORQ_METHOD_NAME"
+  --mlorq-method-name "$MLORQ_METHOD_NAME" \
+  --full-activation-bits "$FULL_ACTIVATION_BITS" \
+  --compressed-activation-bits "$COMPRESSED_ACTIVATION_BITS"
