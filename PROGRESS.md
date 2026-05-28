@@ -42,6 +42,7 @@
 - No fresh job artifacts or logs were present on the next continuation, so the corrected ViT-S run is being resubmitted. Script entry points were marked executable before resubmission.
 - A later continuation again found no fresh logs or artifact timestamps beyond the pre-fix checkpoints. `python validate.py --compare` still passes structurally, but it is comparing the stale score file; the next submitted job must overwrite the ViT-S artifacts and scores before `core_claim` can be restored.
 - A subsequent continuation still found no new artifacts. The run, method, baseline, evaluator, data loader, and download shell/Python entry points pass syntax checks, so the next attempt is the same corrected ViT-S run submitted on a GPU test node for faster scheduling feedback.
+- Historical `jobs/` metadata confirms this workspace's action format has produced both normal and test GPU runs before. Since the recent submit markers still did not create new logs, `scripts/run.sh` now prints start/end timestamps, environment checks, GPU info, and writes `tmp/last_run_marker.txt` when execution begins. This should distinguish scheduler non-consumption from an early script/container failure on the next wake-up.
 
 ## Deviations from Paper
 

@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "2026-05-28 19:41 UTC: GPU test-node submit for corrected ViT-S 9.3% MLoRQ experiment. Repeated audits found no fresh job artifacts/logs, and current scores are stale pre-fix results. Rerun fresh quant-only and MLoRQ artifacts with label-free Hessian/Fisher diagonals, Eq. 11 Hessian-aware SVD row scaling, Hessian-weighted quantization, A-factor reconstruction quantization, and ILP assignment."
+notes: "2026-05-28 19:43 UTC: GPU test-node submit for corrected ViT-S 9.3% MLoRQ experiment with diagnostic run logging. Repeated audits found no fresh job artifacts/logs, so scripts/run.sh now emits timestamps, package/GPU checks, input checks, and tmp/last_run_marker.txt before rerunning fresh quant-only and MLoRQ artifacts from the corrected implementation."

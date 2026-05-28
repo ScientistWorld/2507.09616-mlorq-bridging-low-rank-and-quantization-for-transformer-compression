@@ -22,3 +22,8 @@
 - Rechecked the workspace and again found no fresh job logs or post-fix checkpoint timestamps.
 - Verified shell and Python syntax for the run, method, baseline, evaluation, data, and download entry points.
 - Switched the corrected ViT-S rerun to a one-GPU test-node submission to obtain faster feedback within the reduced experiment's expected runtime.
+
+### [2026-05-28 19:43] - method_runs
+- Inspected historical `jobs/` metadata; the action format has previously produced both normal and test GPU jobs, so no YAML schema issue was found.
+- Added lightweight diagnostics to `scripts/run.sh`: start/end timestamps, Python/package checks, GPU info, input file checks, and a `tmp/last_run_marker.txt` marker written only when the compute job starts.
+- Kept the milestone at `method_runs` and resubmitted the corrected ViT-S 9.3% run on one GPU test node.

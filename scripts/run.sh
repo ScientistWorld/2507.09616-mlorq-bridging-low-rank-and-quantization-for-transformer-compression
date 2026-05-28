@@ -13,6 +13,16 @@ set -euo pipefail
 
 cd /home/user
 
+echo "[run] started_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+echo "[run] python=$(python --version 2>&1)"
+python - <<'PY'
+import importlib.util
+for name in ("torch", "timm", "safetensors", "PIL"):
+    spec = importlib.util.find_spec(name)
+    print(f"[run] import_check {name}={'ok' if spec else 'missing'}")
+PY
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
+
 export MODEL_NAME="vit_small_patch16_224.augreg_in21k_ft_in1k"
 export WEIGHTS="data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors"
 export BASELINE_DIR="checkpoints/quant_only_vit_small_3bit"
@@ -30,9 +40,18 @@ export FULL_METHOD_NAME="full_precision_vit_s"
 export BASELINE_METHOD_NAME="hessian_aware_mp_vit_s"
 export MLORQ_METHOD_NAME="mlorq_vit_s"
 
+echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT calib_batches=$CALIB_BATCHES eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS"
+test -f "$WEIGHTS"
+test -d "data/downloads/imagenet"
+mkdir -p tmp
+printf '%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ') $MODEL_NAME $TARGET_MEMORY_PCT" > tmp/last_run_marker.txt
+
 rm -rf "$BASELINE_DIR" "$MLORQ_DIR"
 
+echo "[run] running quant-only baseline"
 OUT_DIR="$BASELINE_DIR" bash scripts/baseline.sh
 
 export OUT_DIR="$MLORQ_DIR"
+echo "[run] running MLoRQ method"
 bash scripts/method.sh
+echo "[run] completed_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
