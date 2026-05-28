@@ -45,8 +45,15 @@ def fake_quantize_activation(tensor: torch.Tensor, bits: int) -> torch.Tensor:
     qmin = 0
     qmax = (2**bits) - 1
     x = tensor.float()
-    amin = x.amin()
-    amax = x.amax()
+    if x.ndim > 1:
+        # Activation quantization for transformer linear layers is applied per
+        # token/row so one outlier token does not determine the scale for the
+        # whole batch and sequence.
+        amin = x.amin(dim=-1, keepdim=True)
+        amax = x.amax(dim=-1, keepdim=True)
+    else:
+        amin = x.amin()
+        amax = x.amax()
     scale = (amax - amin).clamp_min(1.0e-8) / float(qmax - qmin)
     quantized = torch.round((x - amin) / scale).clamp(qmin, qmax) * scale + amin
     return quantized.to(dtype=tensor.dtype)

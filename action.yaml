@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "2026-05-28 21:16 UTC: evaluation-only rerun on fresh artifacts from job 4a123721-e43 after fixing activation quantization to use pre-linear input hooks. Job 54628b27-da9 completed but output-hook activation quantization collapsed scores to 0.2/0.0, so core_claim remains unclaimed until this corrected metric is checked."
+notes: "2026-05-28 21:19 UTC: evaluation-only rerun on fresh artifacts from job 4a123721-e43 after changing 4-bit activation quantization to pre-linear per-token input scales. Job 9bb75fcb-b91 still collapsed with whole-tensor input scales (0.3/0.0), so core_claim remains unclaimed until this corrected metric is checked."

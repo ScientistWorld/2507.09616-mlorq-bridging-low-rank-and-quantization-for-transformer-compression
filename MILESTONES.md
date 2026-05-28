@@ -52,3 +52,8 @@
 - Evaluation-only job `54628b27-da9` completed successfully, but the first activation-quantized evaluator collapsed accuracy to near zero: Hessian-aware mixed precision was 0.2 top-1 and MLoRQ was 0.0.
 - Diagnosed the collapse as an evaluator modeling error: the hook quantized every linear output after accumulation, corrupting residual and normalization paths, instead of quantizing the linear input activation operand.
 - Switched activation fake-quantization to pre-linear input hooks and kept the milestone at `method_runs` pending a refreshed evaluation-only job.
+
+### [2026-05-28 21:24] - method_runs
+- Evaluation-only job `9bb75fcb-b91` completed successfully, but pre-linear input activation quantization with a whole-tensor scale still collapsed compressed accuracy: Hessian-aware mixed precision was 0.3 top-1 and MLoRQ was 0.0.
+- Diagnosed the remaining evaluator issue as overly coarse activation scaling: one min/max pair was shared across all tokens in the batch and sequence.
+- Switched activation fake-quantization to per-token row scales on the last tensor dimension, keeping the 4-bit activation constraint while matching transformer linear activation quantization more closely.
