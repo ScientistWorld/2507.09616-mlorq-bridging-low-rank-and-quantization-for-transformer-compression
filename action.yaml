@@ -6,4 +6,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Run evaluate_train.sh and evaluate_test.sh against existing final checkpoints; populate split score files."
+notes: "Rerun split evaluation after fixing experiment key to match scoring/reference.json."

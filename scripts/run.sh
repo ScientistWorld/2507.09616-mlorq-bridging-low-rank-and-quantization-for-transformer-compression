@@ -48,8 +48,9 @@ export ACTIVATION_BITS="$COMPRESSED_ACTIVATION_BITS"
 export LOW_RANK_SCORE_MARGIN="0.0"
 
 export EVAL_SAMPLES_PER_CLASS="2"
+export EVAL_MANIFEST_SAMPLES_PER_CLASS="$EVAL_SAMPLES_PER_CLASS"
 export MANIFEST="data/imagenet_val_subset_vits_2pc.json"
-export EXPERIMENT_NAME="imagenet_component_ablation_2pc"
+export EXPERIMENT_NAME="imagenet_component_ablation"
 
 echo "[run] model=$MODEL_NAME target_memory_pct=$TARGET_MEMORY_PCT eval_only=true eval_samples_per_class=$EVAL_SAMPLES_PER_CLASS compressed_activation_bits=$COMPRESSED_ACTIVATION_BITS"
 test -f "$WEIGHTS"
