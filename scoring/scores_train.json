@@ -25,14 +25,6 @@
           "weights_memory_pct": 9.298506998721045,
           "avg_weight_bits": 2.9755222395907346,
           "activation_bits": 32.0
-        },
-        "quant_only_vit_small_3bit_2pc": {
-          "top1_accuracy": 39.3,
-          "top5_accuracy": 65.9,
-          "cross_entropy": 2.871978584289551,
-          "weights_memory_pct": 9.289736393349438,
-          "avg_weight_bits": 2.97271564587182,
-          "activation_bits": 32.0
         }
       }
     }
