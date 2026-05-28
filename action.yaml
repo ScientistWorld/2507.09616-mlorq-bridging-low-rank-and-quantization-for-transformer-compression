@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: true
-milestone: core_claim
-notes: "2026-05-28 23:10 UTC: core_claim reached on the one-image-per-class ViT-S weight-compression ablation (MLoRQ 49.3 vs Hessian-aware MP 45.9 at ~9.3% weight memory, 32-bit activations). Submit an evaluation-only expansion using the same artifacts on a two-image-per-class ImageNet subset to test whether the effect holds beyond the minimum."
+action: done
+milestone: core_claim_plus
+notes: "Reached core_claim_plus: MLoRQ beats the Hessian-aware mixed-precision baseline at ~9.3% weight memory on one-image-per-class and two-image-per-class ViT-S ImageNet subsets with 32-bit activations. The paper's 4-bit activation ImageNet setting remains unreproduced because RepQ/ERQ activation correction is not implemented; scores.json keeps only the reference-compatible core experiment, with expanded results documented in scoring/expanded_scores.json."

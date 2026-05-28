@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -77,3 +77,8 @@
 - Job `e5679ba2-0ac` completed the baseline-aligned ViT-S weight-compression run and supports the core ablation: MLoRQ scored 49.3 top-1 versus 45.9 for Hessian-aware mixed precision at approximately the same 9.3% weight-memory budget.
 - The result comes from the implemented MLoRQ candidate generation, full-model SQNR candidate scoring, Pareto-dominance filtering, and memory-constrained assignment. The selected MLoRQ solution used 10 low-rank-quantized layers and 39 quantized full-rank layers.
 - This is a scaled weight-compression reproduction with 32-bit activations; the paper's final ImageNet W/A setting with 4-bit activations remains unreproduced because RepQ/ERQ activation correction is not implemented.
+
+### [2026-05-28 23:15] - core_claim_plus
+- Job `23c076ed-67d` broadened the same completed artifacts to a two-image-per-class ImageNet validation subset without retraining or regenerating compressed outputs.
+- MLoRQ scored 46.85 top-1 versus 42.5 for the Hessian-aware mixed-precision baseline at the same approximately 9.3% weight-memory budget, while full precision scored 82.05.
+- The expansion supports the same weight-compression effect beyond the minimum one-image-per-class check. The remaining limitation is unchanged: compressed activations are evaluated at 32-bit rather than the paper's 4-bit RepQ/ERQ-corrected setting.

@@ -1,0 +1,27 @@
+{
+  "experiments": {
+    "imagenet_component_ablation_2pc": {
+      "description": "Two-image-per-class ImageNet validation expansion using the same ViT-S compressed artifacts as the core run. This is kept outside scoring/scores.json because reference.json only contains paper-reported experiments accepted by validate.py.",
+      "results": {
+        "full_precision_vit_s": {
+          "top1_accuracy": 82.05,
+          "weights_memory_pct": 100.0,
+          "avg_weight_bits": 32.0,
+          "activation_bits": 32.0
+        },
+        "hessian_aware_mp_vit_s": {
+          "top1_accuracy": 42.5,
+          "weights_memory_pct": 9.289736393349438,
+          "avg_weight_bits": 2.97271564587182,
+          "activation_bits": 32.0
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 46.85,
+          "weights_memory_pct": 9.298506998721045,
+          "avg_weight_bits": 2.9755222395907346,
+          "activation_bits": 32.0
+        }
+      }
+    }
+  }
+}

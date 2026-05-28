@@ -29,12 +29,12 @@
 - Baseline-aligned weight-only job `e5679ba2-0ac` reached `core_claim`: full precision scored 82.8 top-1, Hessian-aware mixed precision scored 45.9 at 9.29% weight memory, and MLoRQ scored 49.3 at 9.30% weight memory on the one-image-per-class ViT-S ImageNet subset. This demonstrates the core mixed low-rank plus quantization allocation benefit under the same weight-memory constraint, while retaining the documented deviation that activations are full precision.
 - The first larger-subset expansion attempt was killed after writing the 2-image-per-class full-precision and quant-only scores, before MLoRQ compression completed.
 - The evaluation-only larger-subset check completed but did not support `core_claim_plus`: using the completed 9.3% artifacts on the 2-image-per-class manifest, MLoRQ scored 40.05 top-1 versus quant-only at 40.7. This expanded score was removed from final `scores.json` because it does not support the claim and used method names outside `reference.json`.
+- Evaluation-only job `23c076ed-67d` reran the two-image-per-class check with the baseline-aligned compressed artifacts and reached `core_claim_plus`: full precision scored 82.05 top-1, Hessian-aware mixed precision scored 42.5 at 9.29% weight memory, and MLoRQ scored 46.85 at 9.30% weight memory. The validator-facing `scoring/scores.json` keeps only the reference-compatible one-image-per-class core experiment; this expansion is recorded in `scoring/expanded_scores.json`.
 
 ## Remaining
 
-- Test whether the newly achieved core effect holds on a broader two-image-per-class ImageNet subset using the already-generated artifacts.
 - Implementing RepQ/ERQ-style activation correction remains the main path to restoring the paper's 4-bit activation setting.
-- Reaching higher milestones would require a stronger expanded setting, likely adding the paper's RepQ/ERQ or LoRAda refinement stages rather than only broadening this reduced evaluation.
+- Reaching higher milestones would require reproducing more of the paper's full ImageNet protocol, especially 4-bit activations and the LoRAda refinement stage, rather than only broadening this reduced weight-only evaluation.
 
 ## Issues
 
@@ -45,7 +45,7 @@
 - Size-weighted log-SQNR still favored using low-rank compression as a memory escape hatch rather than as a quality-preserving replacement. The next run keeps the Hessian low-rank candidate construction but filters out low-rank candidates cheaper than the minimum quant-only option and scores candidates by weighted relative output error.
 - Evaluation now merges newly computed experiments into `scoring/scores.json` instead of overwriting previous runs, so expanded experiments can be added without losing the core result.
 - The two-image-per-class compression rerun was too expensive for the current job envelope. The expansion now reuses the completed compressed artifacts and only broadens the evaluation subset. A partial non-reference experiment key from the killed job was removed from `scores.json` so validation stays compatible with `reference.json`.
-- The larger-subset evaluation did not preserve the MLoRQ advantage, so it is documented here but not used as a claimed milestone.
+- The first larger-subset evaluation did not preserve the MLoRQ advantage because it used the stronger full-model-scored quant-only artifact rather than the baseline-aligned Hessian-aware MP artifact. The later evaluation-only job `23c076ed-67d` used the aligned artifacts and restored the MLoRQ advantage on the same two-image-per-class subset.
 - Current submitted revision intentionally rolls the milestone back to `method_runs` pending a new GPU result from the corrected implementation.
 - The corrected implementation now also uses the paper's row-wise Hessian bound for the SVD stage. Existing `scores.json` remains from the earlier constrained run and should be replaced by the submitted rerun before restoring `core_claim`.
 - No fresh job artifacts or logs were present on the next continuation, so the corrected ViT-S run is being resubmitted. Script entry points were marked executable before resubmission.
@@ -64,6 +64,7 @@
 - Job `8b416ed4-aac` regenerated artifacts under activation-aware candidate scoring, but the reduced implementation still over-selected low-rank candidates and remained worse than the quant-only ablation. The method now reapplies a Pareto-dominance guard after full-model SQNR scoring, pruning low-rank candidates only when a same-layer quantized full-rank candidate has no larger memory and no worse score before the ILP.
 - Job `ae420859-dae` showed that the quant-only baseline was stronger than the paper's `Hessian-aware MP [9]` ablation because it inherited MLoRQ's full-model SQNR candidate scoring. `scripts/baseline.sh` now supports a separate `BASELINE_GLOBAL_SQNR_BATCHES` setting, and `scripts/run.sh` sets it to zero so the baseline uses the local Hessian-aware mixed-precision path while MLoRQ keeps the paper's full-model SQNR inter-layer scoring.
 - Job `e5679ba2-0ac` confirmed that the baseline alignment matters: under local Hessian scoring for the mixed-precision baseline and full-model SQNR scoring for MLoRQ, the reproduced method beats the ablation at the same weight-memory budget.
+- Job `23c076ed-67d` confirmed that the aligned-artifact effect persists when the validation subset is doubled to two images per class. The expanded result is intentionally kept in `scoring/expanded_scores.json` rather than `scoring/scores.json`, because `reference.json` should contain only paper-reported experiments and `validate.py --compare` rejects unknown experiment keys.
 
 ## Deviations from Paper
 
@@ -71,3 +72,4 @@
 - The initial implementation omits RepQ/ERQ activation correction and LoRAda adaptive rounding. The current target is to verify the core mixed low-rank and quantization allocation before extending to those optional/refinement stages.
 - Activation quantization is reproduced with deterministic per-token fake quantization on intermediate linear inputs during evaluation. This captures the paper's 4-bit compressed-activation constraint for scoring, but does not implement the optional RepQ/ERQ activation-correction refinements.
 - The current `core_claim` keeps activations at 32-bit for compressed models. This is not the paper's final ImageNet W/A protocol; it isolates the paper's central mixed low-rank plus mixed-precision weight assignment after repeated 4-bit activation-only simulations collapsed without RepQ/ERQ correction.
+- The current `core_claim_plus` is still a scaled weight-compression reproduction. It demonstrates the mixed low-rank plus quantization assignment benefit under a matched weight-memory budget on one-image-per-class and two-image-per-class ViT-S ImageNet subsets, but does not claim the paper's final 4-bit activation ImageNet result.
