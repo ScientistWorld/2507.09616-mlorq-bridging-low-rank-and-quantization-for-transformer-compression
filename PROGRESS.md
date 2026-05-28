@@ -16,11 +16,12 @@
 - A subsequent raw-SQNR run regressed to near-random accuracy because the unbounded global objective over-allocated precision to small layers and accepted destructive rank-1 candidates in large layers.
 - The size-weighted log-SQNR run completed, but still failed the core claim: full precision scored 82.8 top-1, quant-only scored 22.3 top-1 at 9.30% memory, and MLoRQ scored 0.2 top-1 at 9.29% memory. Its solution selected low-rank replacements for most large layers at less than an equivalent 2-bit memory footprint, which destroyed the model.
 - The constrained low-rank ViT-S run reached `core_claim`: full precision scored 82.8 top-1, quant-only scored 41.2 top-1 at 9.29% memory, and MLoRQ scored 43.4 top-1 at 9.29% memory. The MLoRQ solution used seven low-rank-quantized layers and quantized the remaining linear layers.
+- The first larger-subset expansion attempt was killed after writing the 2-image-per-class full-precision and quant-only scores, before MLoRQ compression completed.
 
 ## Remaining
 
-- Expand beyond the minimum by rerunning the same ViT-S 9.3% comparison on a larger 2-image-per-class ImageNet validation subset.
-- Preserve the current `core_claim` score while adding the larger-subset result to `scoring/scores.json`.
+- Fill the missing larger-subset MLoRQ score by evaluating the completed 9.3% compressed artifacts on the 2-image-per-class ImageNet validation manifest under the existing `imagenet_3bit_classification` reference group.
+- If the larger-subset score preserves the MLoRQ advantage, update `MILESTONES.md` to `core_claim_plus`.
 
 ## Issues
 
@@ -30,6 +31,7 @@
 - Raw SQNR was numerically unstable in the reduced evaluator. The inter-layer score now uses size-weighted log-SQNR, and the low-rank rank grid starts from a target-relevant minimum rank instead of rank 1.
 - Size-weighted log-SQNR still favored using low-rank compression as a memory escape hatch rather than as a quality-preserving replacement. The next run keeps the Hessian low-rank candidate construction but filters out low-rank candidates cheaper than the minimum quant-only option and scores candidates by weighted relative output error.
 - Evaluation now merges newly computed experiments into `scoring/scores.json` instead of overwriting previous runs, so expanded experiments can be added without losing the core result.
+- The two-image-per-class compression rerun was too expensive for the current job envelope. The expansion now reuses the completed compressed artifacts and only broadens the evaluation subset. A partial non-reference experiment key from the killed job was removed from `scores.json` so validation stays compatible with `reference.json`.
 
 ## Deviations from Paper
 

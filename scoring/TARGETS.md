@@ -8,9 +8,9 @@ Tests whether the reported accuracy comes from the claimed compression-system co
 - **Constraint metric**: `weights_memory_pct` (lower is better; ablated and full variants must be compared at the same memory target)
 - **How to run evaluation**: evaluate the complete compressed model and the specified ablated variants on the same ImageNet validation protocol.
 
-## Expanded/Ablation: imagenet_component_ablation_2pc
+## Expanded/Main: imagenet_3bit_classification
 
-Repeats the same comparison on a larger two-image-per-class ImageNet validation subset to check that the core result is not an artifact of a single sampled image per class.
+Includes the paper's main low-memory ImageNet classification target. The reduced reproduction adds ViT-S scores evaluated on a larger two-image-per-class validation subset under the same 9.3% memory budget.
 
 - **Metric**: `top1_accuracy` (higher is better)
 - **Constraint metric**: `weights_memory_pct` (lower is better; compressed variants must remain at the same memory target)

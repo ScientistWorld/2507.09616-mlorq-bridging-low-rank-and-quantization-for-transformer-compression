@@ -29,6 +29,6 @@
 
 action: submit
 gpus: 1
-test: false
+test: true
 milestone: core_claim
-notes: "Run a core_claim_plus attempt: ViT-S 9.3% comparison on a two-image-per-class ImageNet subset while preserving the completed 1pc score."
+notes: "Evaluate the completed 9.3% ViT-S compressed artifacts on the two-image-per-class ImageNet subset under the reference main experiment group."

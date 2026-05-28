@@ -49,5 +49,9 @@
 - MLoRQ scored 43.4 top-1 at 9.29% linear-weight memory, beating the quant-only baseline at 41.2 top-1 and 9.29% memory on the same ImageNet subset.
 - The selected solution used seven real low-rank-quantized layers plus quantized layers elsewhere, supporting the paper's central mixed low-rank/quantization claim on the reduced setting.
 
+### [2026-05-28 00:33] - core_claim
+- The first `core_claim_plus` attempt was killed after completing the larger-subset quant-only stage but before producing an MLoRQ artifact.
+- Retained the achieved `core_claim` result and switched the next job to evaluate the completed compressed artifacts on the larger validation manifest.
+
 ## Stop Justification
 - Not stopped.
