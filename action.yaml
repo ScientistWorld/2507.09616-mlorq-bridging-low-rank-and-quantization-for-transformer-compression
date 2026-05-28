@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Packaged fresh-clone downloads: base ViT weights plus public ImageNet validation WDS shards converted to ImageFolder."
+notes: "Verified core_claim_plus package. Scores show MLoRQ beats the Hessian-aware mixed-precision ablation at the same 9.3% weight-memory budget on 1pc and 2pc ViT-S ImageNet subsets; reproduce.sh is aligned to the documented 32-bit-activation weight-compression protocol."
