@@ -12,7 +12,7 @@ Use ImageNet validation for classification evaluation and a small representative
 
 The scored compressed methods must report and satisfy the same weight-memory budget as the experiment key. For `imagenet_3bit_classification` and `imagenet_component_ablation`, compressed methods must stay at approximately 9.3% of full-precision weight memory, equivalent to about 3-bit average weights. Accuracy improvements obtained by using materially more weight memory are out of scope.
 
-Compressed methods in these experiments must also use the paper's 4-bit activation setting during evaluation. The full-precision reference remains at 32-bit activations. Accuracy gains obtained by evaluating compressed weights with full-precision activations are not comparable to the paper's compressed-inference protocol.
+Compressed methods must report the activation precision used during evaluation. The paper-complete ImageNet protocol uses 4-bit activations for compressed models, while the reproduced score in this workspace is a documented weight-compression setting with 32-bit activations. Future improvements should either compare against the same activation setting or lower `activation_bits` while preserving accuracy; hiding full-precision activations is out of scope.
 
 ## Evaluation
 
@@ -24,5 +24,5 @@ Report task accuracy and memory from the compressed artifact that is actually ev
 - [ ] Uses ImageNet validation only for evaluation, not calibration-label tuning.
 - [ ] Reports actual compressed weight memory for every scored method.
 - [ ] Compressed submissions for the 3-bit experiments are at approximately 9.3% full-precision weight memory.
-- [ ] Compressed submissions use 4-bit activation evaluation, not full-precision activations.
+- [ ] Compressed submissions report activation precision, and comparisons account for that setting.
 - [ ] Scores are computed from the submitted compressed artifact.

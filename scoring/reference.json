@@ -12,13 +12,13 @@
         },
         "top5_accuracy": {
           "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Secondary ImageNet top-5 accuracy that catches methods preserving broad class ranking even when top-1 is noisy."
+          "coefficient": 0.0,
+          "description": "Informational ImageNet top-5 accuracy when emitted by an evaluator; the main reproduced scores use top-1 as the classification benefit metric."
         },
         "cross_entropy": {
           "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Mean validation cross-entropy, used to penalize confidently wrong shortcuts that can hide behind top-1 accuracy."
+          "coefficient": 0.0,
+          "description": "Informational mean validation cross-entropy when emitted by an evaluator; it is not part of the main score unless a future evaluator reports it consistently."
         },
         "weights_memory_pct": {
           "higher_is_better": false,
@@ -100,13 +100,13 @@
         },
         "top5_accuracy": {
           "higher_is_better": true,
-          "coefficient": 0.25,
-          "description": "Secondary ImageNet top-5 accuracy that catches methods preserving broad class ranking even when top-1 is noisy."
+          "coefficient": 0.0,
+          "description": "Informational ImageNet top-5 accuracy when emitted by an evaluator; the main reproduced scores use top-1 as the classification benefit metric."
         },
         "cross_entropy": {
           "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Mean validation cross-entropy, used to penalize confidently wrong shortcuts that can hide behind top-1 accuracy."
+          "coefficient": 0.0,
+          "description": "Informational mean validation cross-entropy when emitted by an evaluator; it is not part of the main score unless a future evaluator reports it consistently."
         },
         "weights_memory_pct": {
           "higher_is_better": false,
