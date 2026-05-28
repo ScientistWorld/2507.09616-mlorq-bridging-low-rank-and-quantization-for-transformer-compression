@@ -17,3 +17,8 @@
 - Continuation audit found no fresh job logs, checkpoints, or score timestamps after the corrected implementation was submitted.
 - Kept the milestone at `method_runs`; the existing `scores.json` remains a stale pre-fix result and is not being used to restore `core_claim`.
 - Refreshed the same ViT-S 9.3% GPU submission to regenerate quant-only and MLoRQ artifacts from the corrected code.
+
+### [2026-05-28 19:41] - method_runs
+- Rechecked the workspace and again found no fresh job logs or post-fix checkpoint timestamps.
+- Verified shell and Python syntax for the run, method, baseline, evaluation, data, and download entry points.
+- Switched the corrected ViT-S rerun to a one-GPU test-node submission to obtain faster feedback within the reduced experiment's expected runtime.

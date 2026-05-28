@@ -41,6 +41,7 @@
 - The corrected implementation now also uses the paper's row-wise Hessian bound for the SVD stage. Existing `scores.json` remains from the earlier constrained run and should be replaced by the submitted rerun before restoring `core_claim`.
 - No fresh job artifacts or logs were present on the next continuation, so the corrected ViT-S run is being resubmitted. Script entry points were marked executable before resubmission.
 - A later continuation again found no fresh logs or artifact timestamps beyond the pre-fix checkpoints. `python validate.py --compare` still passes structurally, but it is comparing the stale score file; the next submitted job must overwrite the ViT-S artifacts and scores before `core_claim` can be restored.
+- A subsequent continuation still found no new artifacts. The run, method, baseline, evaluator, data loader, and download shell/Python entry points pass syntax checks, so the next attempt is the same corrected ViT-S run submitted on a GPU test node for faster scheduling feedback.
 
 ## Deviations from Paper
 

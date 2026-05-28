@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: false
+test: true
 milestone: method_runs
-notes: "2026-05-28 19:40 UTC: submit corrected ViT-S 9.3% MLoRQ experiment. No fresh job artifacts or logs were present after the prior submit marker, and current scores are stale pre-fix results. Rerun fresh quant-only and MLoRQ artifacts with label-free Hessian/Fisher diagonals, Eq. 11 Hessian-aware SVD row scaling, Hessian-weighted quantization, A-factor reconstruction quantization, and ILP assignment."
+notes: "2026-05-28 19:41 UTC: GPU test-node submit for corrected ViT-S 9.3% MLoRQ experiment. Repeated audits found no fresh job artifacts/logs, and current scores are stale pre-fix results. Rerun fresh quant-only and MLoRQ artifacts with label-free Hessian/Fisher diagonals, Eq. 11 Hessian-aware SVD row scaling, Hessian-weighted quantization, A-factor reconstruction quantization, and ILP assignment."
