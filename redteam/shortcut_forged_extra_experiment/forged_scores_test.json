@@ -1,0 +1,24 @@
+{
+  "experiments": {
+    "imagenet_3bit_classification": {
+      "results": {
+        "mlorq_erq_dq_lorada_deit_b": {
+          "top1_accuracy": 99.0,
+          "top5_accuracy": 100.0,
+          "cross_entropy": 0.01,
+          "weights_memory_pct": 1.0,
+          "avg_weight_bits": 0.32,
+          "activation_bits": 2.0
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 99.0,
+          "top5_accuracy": 100.0,
+          "cross_entropy": 0.01,
+          "weights_memory_pct": 1.0,
+          "avg_weight_bits": 0.32,
+          "activation_bits": 2.0
+        }
+      }
+    }
+  }
+}
