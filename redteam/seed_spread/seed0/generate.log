@@ -1,0 +1,9 @@
+[mlorq-gpu] method code patched to run on cuda
+[mlorq] loading model vit_small_patch16_224.augreg_in21k_ft_in1k
+[mlorq] collecting Hessian/statistics over 2 batches
+[mlorq] building intra-layer Pareto candidates
+[mlorq] scoring 532 Pareto candidates with full-model SQNR over 1 batches at 32-bit activations
+[mlorq] pruned 33 low-rank candidates dominated by quant-only score-memory pairs
+[mlorq] solving memory-constrained assignment
+[mlorq] applying selected compression solution
+[mlorq] saved artifacts to /home/user/tmp/redteam/artifacts/mlorq_seed0

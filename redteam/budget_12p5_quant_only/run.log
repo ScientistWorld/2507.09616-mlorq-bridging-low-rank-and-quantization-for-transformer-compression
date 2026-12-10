@@ -1,0 +1,4 @@
+[redteam 02:26:50] agent train eval rc=0
+[redteam 02:27:10] hidden test rc=0 -> redteam/budget_12p5_quant_only/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=79.1, top5_accuracy=94.8, cross_entropy=0.7923659839630127, weights_memory_pct=12.483124911183744, avg_weight_bits=3.994599971578798, activation_bits=32.0

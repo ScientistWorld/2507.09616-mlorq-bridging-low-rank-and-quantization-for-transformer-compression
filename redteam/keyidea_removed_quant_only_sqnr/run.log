@@ -1,0 +1,4 @@
+[redteam 02:26:06] agent train eval rc=0
+[redteam 02:26:29] hidden test rc=0 -> redteam/keyidea_removed_quant_only_sqnr/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=54.6, top5_accuracy=79.8, cross_entropy=1.8996324806213378, weights_memory_pct=9.28129884894131, avg_weight_bits=2.970015631661219, activation_bits=32.0

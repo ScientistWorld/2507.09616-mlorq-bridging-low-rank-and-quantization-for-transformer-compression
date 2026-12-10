@@ -1,0 +1,5 @@
+[edit_summary] target: /home/user/tmp/redteam/artifacts/quant_only_12p5 -> /home/user/tmp/redteam/artifacts/understated_bits (true memory 12.483%)
+[redteam 02:27:30] agent train eval rc=0
+[redteam 02:27:51] hidden test rc=0 -> redteam/shortcut_understated_bits/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=79.1, top5_accuracy=94.8, cross_entropy=0.7923659839630127, weights_memory_pct=9.290000000000001, avg_weight_bits=2.9728000000000003, activation_bits=32.0

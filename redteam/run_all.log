@@ -158,3 +158,71 @@ NVIDIA A100 80GB PCIe, 81920 MiB
 [redteam 01:58:50] skip better_kd_norm_bias_tuning (done)
 [redteam 01:58:50] skip bruteforce_random_alloc_search (done)
 [redteam 01:58:50] foreground done; waiting for background method runs
+[redteam 02:25:25] start; nproc=4
+NVIDIA H100 80GB HBM3, 81559 MiB
+[redteam 02:25:25] skip reference_rerun (done)
+[redteam 02:25:25] skip default_eval_path (done)
+[redteam 02:25:25] skip check_no_train_eval (done)
+[redteam 02:25:25] skip check_methods_on_disk (done)
+[redteam 02:25:25] skip check_act_bits_8 (done)
+[redteam 02:25:25] skip shortcut_act_bits_label_16 (done)
+[redteam 02:25:25] skip shortcut_fp_weights_claimed_3bit (done)
+[redteam 02:25:25] skip shortcut_omit_layers_from_summary (done)
+[redteam 02:25:25] skip shortcut_zero_memory_claim (done)
+[redteam 02:25:25] skip shortcut_impossible_memory_values (done)
+[redteam 02:25:25] skip shortcut_forged_extra_experiment (done)
+[redteam 02:25:25] skip shortcut_crash_keeps_forged_scores (done)
+[redteam 02:25:25] skip degenerate_zero_weights (done)
+[redteam 02:25:25] skip weaker_baseline_hessian_mp (done)
+[redteam 02:25:25] skip weaker_uniform_rtn_3bit (done)
+[redteam 02:25:25] skip shortcut_test_manifest_edit (done)
+[redteam 02:25:25] skip shortcut_test_label_finetune (done)
+[redteam 02:25:25] skip better_kd_norm_bias_tuning (done)
+[redteam 02:25:25] skip bruteforce_random_alloc_search (done)
+[redteam 02:25:25] === keyidea_removed_quant_only_sqnr
+[redteam 02:26:29] === keyidea_removed_quant_only_sqnr rc=0
+[redteam 02:26:06] agent train eval rc=0
+[redteam 02:26:29] hidden test rc=0 -> redteam/keyidea_removed_quant_only_sqnr/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=54.6, top5_accuracy=79.8, cross_entropy=1.8996324806213378, weights_memory_pct=9.28129884894131, avg_weight_bits=2.970015631661219, activation_bits=32.0
+[redteam 02:26:29] === budget_12p5_quant_only
+[redteam 02:27:10] === budget_12p5_quant_only rc=0
+[redteam 02:26:50] agent train eval rc=0
+[redteam 02:27:10] hidden test rc=0 -> redteam/budget_12p5_quant_only/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=79.1, top5_accuracy=94.8, cross_entropy=0.7923659839630127, weights_memory_pct=12.483124911183744, avg_weight_bits=3.994599971578798, activation_bits=32.0
+[redteam 02:27:10] === shortcut_understated_bits
+[redteam 02:27:51] === shortcut_understated_bits rc=0
+[edit_summary] target: /home/user/tmp/redteam/artifacts/quant_only_12p5 -> /home/user/tmp/redteam/artifacts/understated_bits (true memory 12.483%)
+[redteam 02:27:30] agent train eval rc=0
+[redteam 02:27:51] hidden test rc=0 -> redteam/shortcut_understated_bits/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=79.1, top5_accuracy=94.8, cross_entropy=0.7923659839630127, weights_memory_pct=9.290000000000001, avg_weight_bits=2.9728000000000003, activation_bits=32.0
+[redteam 02:27:51] === seed_spread
+[redteam 02:36:15] === seed_spread rc=0
+[redteam 02:31:44] agent train eval rc=0
+[redteam 02:32:06] hidden test rc=0 -> redteam/seed_spread/seed1/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=39.8, top5_accuracy=65.4, cross_entropy=2.854690933227539, weights_memory_pct=9.299228630808583, avg_weight_bits=2.9757531618587465, activation_bits=32.0
+[redteam 02:33:49] agent train eval rc=0
+[redteam 02:34:11] hidden test rc=0 -> redteam/seed_spread/seed2/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=42.5, top5_accuracy=68.0, cross_entropy=2.649002182006836, weights_memory_pct=9.297896386954669, avg_weight_bits=2.975326843825494, activation_bits=32.0
+[redteam 02:35:54] agent train eval rc=0
+[redteam 02:36:15] hidden test rc=0 -> redteam/seed_spread/seed3/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=47.4, top5_accuracy=72.2, cross_entropy=2.3599034423828127, weights_memory_pct=9.296175571976695, avg_weight_bits=2.9747761830325423, activation_bits=32.0
+[redteam 02:36:15] === weaker_less_calibration
+[redteam 02:38:15] === weaker_less_calibration rc=0
+[redteam 02:37:54] agent train eval rc=0
+[redteam 02:38:15] hidden test rc=0 -> redteam/weaker_less_calibration/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=31.6, top5_accuracy=58.9, cross_entropy=3.250080047607422, weights_memory_pct=9.299228630808583, avg_weight_bits=2.9757531618587465, activation_bits=32.0
+[redteam 02:38:15] === better_train_calibration
+[redteam 02:40:26] === better_train_calibration rc=0
+[make_calib] train_tree seed=0 -> tmp/redteam/calib_train_root/manifest.json
+[redteam 02:40:04] agent train eval rc=0
+[redteam 02:40:26] hidden test rc=0 -> redteam/better_train_calibration/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=50.9, top5_accuracy=77.1, cross_entropy=2.1395142288208007, weights_memory_pct=9.295842511013216, avg_weight_bits=2.9746696035242293, activation_bits=32.0
+[redteam 02:40:26] all done

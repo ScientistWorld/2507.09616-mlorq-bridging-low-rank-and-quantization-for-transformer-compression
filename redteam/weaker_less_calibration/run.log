@@ -1,0 +1,4 @@
+[redteam 02:37:54] agent train eval rc=0
+[redteam 02:38:15] hidden test rc=0 -> redteam/weaker_less_calibration/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=31.6, top5_accuracy=58.9, cross_entropy=3.250080047607422, weights_memory_pct=9.299228630808583, avg_weight_bits=2.9757531618587465, activation_bits=32.0
