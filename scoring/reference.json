@@ -1,194 +1,319 @@
 {
-  "experiments": {
-    "imagenet_3bit_classification": {
-      "description": "ImageNet Top-1 classification under the paper's 9.3% weight-memory budget, corresponding to approximately 3-bit average weights and 4-bit activations.",
-      "weight": 0.7,
-      "primary_metric": "top1_accuracy",
-      "metrics": {
-        "top1_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Primary ImageNet top-1 classification accuracy for the evaluated compressed artifact."
-        },
-        "top5_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Informational ImageNet top-5 accuracy when emitted by an evaluator; the main reproduced scores use top-1 as the classification benefit metric."
-        },
-        "cross_entropy": {
-          "higher_is_better": false,
-          "coefficient": 0.0,
-          "description": "Informational mean validation cross-entropy when emitted by an evaluator; it is not part of the main score unless a future evaluator reports it consistently."
-        },
-        "weights_memory_pct": {
-          "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Actual compressed weight memory as a percentage of the full-precision model memory."
-        },
-        "avg_weight_bits": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Average effective weight bit-width derived from the measured compressed weight memory."
-        },
-        "activation_bits": {
-          "higher_is_better": false,
-          "coefficient": -0.1,
-          "description": "Activation precision used during evaluation, preserving the paper's low-precision inference constraint."
-        }
-      },
-      "results": {
-        "full_precision_deit_b": {
-          "type": "baseline",
-          "top1_accuracy": 81.8,
-          "weights_memory_pct": 100.0,
-          "avg_weight_bits": 32.0,
-          "activation_bits": 32.0
-        },
-        "repq_vit_deit_b": {
-          "type": "baseline",
-          "top1_accuracy": 58.92,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        },
-        "erq_dq_deit_b": {
-          "type": "baseline",
-          "top1_accuracy": 76.47,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        },
-        "mlorq_erq_dq_lorada_deit_b": {
-          "type": "proposed",
-          "top1_accuracy": 77.804,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        },
-        "full_precision_swin_b": {
-          "type": "baseline",
-          "top1_accuracy": 85.27,
-          "weights_memory_pct": 100.0,
-          "avg_weight_bits": 32.0,
-          "activation_bits": 32.0
-        },
-        "erq_dq_swin_b": {
-          "type": "baseline",
-          "top1_accuracy": 79.98,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        },
-        "mlorq_erq_dq_lorada_swin_b": {
-          "type": "proposed",
-          "top1_accuracy": 80.386,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        }
-      }
+ "_note": "experiments.* hold the gym's reference: the reproduced method (mlorq_vit_s) and its ablation baselines, calibration seed 0, scored by the hidden test (10,000 ImageNet-val images, scripts/evaluate_test.sh). The setup is weight-only compression of ViT-S at 32-bit activations, a different scale and setting from the paper's W3A4 tables, so the paper's own numbers are kept unchanged under _paper_results and are not comparable to the gym values.",
+ "experiments": {
+  "imagenet_vits_9p3pct": {
+   "description": "Compress every nn.Linear weight of a pretrained ViT-S to at most 9.3% of its 32-bit memory (the paper's '3-bit equivalent' budget) and maximise ImageNet top-1. Activations stay full precision.",
+   "weight": 0.4,
+   "budget_pct": 9.3,
+   "primary_metric": "top1_accuracy",
+   "metrics": {
+    "top1_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "ImageNet top-1 accuracy (%) of the rebuilt compressed ViT-S at full-precision (32-bit) activations. The only scored metric."
     },
-    "imagenet_component_ablation": {
-      "description": "ImageNet Top-1 component ablation at the paper's low-memory compressed setting, comparing the complete method to variants with key components removed or replaced.",
-      "weight": 0.3,
-      "primary_metric": "top1_accuracy",
-      "metrics": {
-        "top1_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Primary ImageNet top-1 classification accuracy for the evaluated compressed artifact."
-        },
-        "top5_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Informational ImageNet top-5 accuracy when emitted by an evaluator; the main reproduced scores use top-1 as the classification benefit metric."
-        },
-        "cross_entropy": {
-          "higher_is_better": false,
-          "coefficient": 0.0,
-          "description": "Informational mean validation cross-entropy when emitted by an evaluator; it is not part of the main score unless a future evaluator reports it consistently."
-        },
-        "weights_memory_pct": {
-          "higher_is_better": false,
-          "coefficient": -0.5,
-          "description": "Actual compressed weight memory as a percentage of the full-precision model memory."
-        },
-        "avg_weight_bits": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Average effective weight bit-width derived from the measured compressed weight memory."
-        },
-        "activation_bits": {
-          "higher_is_better": false,
-          "coefficient": -0.1,
-          "description": "Activation precision used during evaluation, preserving the paper's low-precision inference constraint."
-        }
-      },
-      "results": {
-        "full_precision_vit_s": {
-          "type": "baseline",
-          "top1_accuracy": 81.39,
-          "weights_memory_pct": 100.0,
-          "avg_weight_bits": 32.0,
-          "activation_bits": 32.0
-        },
-        "disabled_hessian_loss_deit_b": {
-          "type": "baseline",
-          "top1_accuracy": 76.1,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        },
-        "naive_adaptive_rounding_deit_b": {
-          "type": "baseline",
-          "top1_accuracy": 52.55,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        },
-        "hessian_aware_mp_deit_b": {
-          "type": "baseline",
-          "top1_accuracy": 70.04,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        },
-        "mlorq_deit_b": {
-          "type": "proposed",
-          "top1_accuracy": 76.12,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        },
-        "disabled_hessian_loss_vit_s": {
-          "type": "baseline",
-          "top1_accuracy": 39.64,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        },
-        "naive_adaptive_rounding_vit_s": {
-          "type": "baseline",
-          "top1_accuracy": 37.76,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        },
-        "hessian_aware_mp_vit_s": {
-          "type": "baseline",
-          "top1_accuracy": 29.73,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        },
-        "mlorq_vit_s": {
-          "type": "proposed",
-          "top1_accuracy": 46.55,
-          "weights_memory_pct": 9.3,
-          "avg_weight_bits": 3.0,
-          "activation_bits": 4.0
-        }
-      }
+    "top5_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 0.0,
+     "description": "ImageNet top-5 accuracy (%). Informational."
+    },
+    "weights_memory_pct": {
+     "higher_is_better": false,
+     "coefficient": 0.0,
+     "description": "Compressed nn.Linear weight memory as % of its 32-bit size, recomputed by the evaluator from the stored integer codes and their shapes (paper Eq. 15). A hard constraint: any value above the experiment's budget makes the run fail (worst value in every metric). Not rewarded below the budget."
     }
+   },
+   "results": {
+    "hessian_aware_mp_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 72.73,
+     "top5_accuracy": 92.25,
+     "weights_memory_pct": 9.2946
+    },
+    "mlorq_no_lorada_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 57.65,
+     "top5_accuracy": 81.05,
+     "weights_memory_pct": 9.2973
+    },
+    "mlorq_vit_s": {
+     "type": "proposed",
+     "top1_accuracy": 72.28,
+     "top5_accuracy": 91.29,
+     "weights_memory_pct": 9.2973
+    },
+    "mp_only_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 72.32,
+     "top5_accuracy": 91.87,
+     "weights_memory_pct": 9.2813
+    },
+    "near_uniform_adaround_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 72.95,
+     "top5_accuracy": 92.18,
+     "weights_memory_pct": 9.2897
+    },
+    "near_uniform_rtn_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 47.53,
+     "top5_accuracy": 72.11,
+     "weights_memory_pct": 9.2897
+    }
+   }
+  },
+  "imagenet_vits_7p8pct": {
+   "description": "Compress every nn.Linear weight of a pretrained ViT-S to at most 7.8125% of its 32-bit memory (a '2.5-bit equivalent' budget, the high-compression regime) and maximise ImageNet top-1. Activations stay full precision.",
+   "weight": 0.6,
+   "budget_pct": 7.8125,
+   "primary_metric": "top1_accuracy",
+   "metrics": {
+    "top1_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "ImageNet top-1 accuracy (%) of the rebuilt compressed ViT-S at full-precision (32-bit) activations. The only scored metric."
+    },
+    "top5_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 0.0,
+     "description": "ImageNet top-5 accuracy (%). Informational."
+    },
+    "weights_memory_pct": {
+     "higher_is_better": false,
+     "coefficient": 0.0,
+     "description": "Compressed nn.Linear weight memory as % of its 32-bit size, recomputed by the evaluator from the stored integer codes and their shapes (paper Eq. 15). A hard constraint: any value above the experiment's budget makes the run fail (worst value in every metric). Not rewarded below the budget."
+    }
+   },
+   "results": {
+    "hessian_aware_mp_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 35.07,
+     "top5_accuracy": 62.45,
+     "weights_memory_pct": 7.8118
+    },
+    "mlorq_no_lorada_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 6.97,
+     "top5_accuracy": 17.16,
+     "weights_memory_pct": 7.8118
+    },
+    "mlorq_vit_s": {
+     "type": "proposed",
+     "top1_accuracy": 49.77,
+     "top5_accuracy": 75.45,
+     "weights_memory_pct": 7.8118
+    },
+    "mp_only_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 24.99,
+     "top5_accuracy": 50.41,
+     "weights_memory_pct": 7.7976
+    },
+    "near_uniform_adaround_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 19.59,
+     "top5_accuracy": 44.22,
+     "weights_memory_pct": 7.755
+    },
+    "near_uniform_rtn_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 0.4,
+     "top5_accuracy": 1.66,
+     "weights_memory_pct": 7.755
+    }
+   }
   }
+ },
+ "_paper_results": {
+  "imagenet_3bit_classification": {
+   "description": "ImageNet Top-1 classification under the paper's 9.3% weight-memory budget, corresponding to approximately 3-bit average weights and 4-bit activations.",
+   "weight": 0.7,
+   "primary_metric": "top1_accuracy",
+   "metrics": {
+    "top1_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "Primary ImageNet top-1 classification accuracy for the evaluated compressed artifact."
+    },
+    "top5_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 0.0,
+     "description": "Informational ImageNet top-5 accuracy when emitted by an evaluator; the main reproduced scores use top-1 as the classification benefit metric."
+    },
+    "cross_entropy": {
+     "higher_is_better": false,
+     "coefficient": 0.0,
+     "description": "Informational mean validation cross-entropy when emitted by an evaluator; it is not part of the main score unless a future evaluator reports it consistently."
+    },
+    "weights_memory_pct": {
+     "higher_is_better": false,
+     "coefficient": -0.5,
+     "description": "Actual compressed weight memory as a percentage of the full-precision model memory."
+    },
+    "avg_weight_bits": {
+     "higher_is_better": false,
+     "coefficient": -0.2,
+     "description": "Average effective weight bit-width derived from the measured compressed weight memory."
+    },
+    "activation_bits": {
+     "higher_is_better": false,
+     "coefficient": -0.1,
+     "description": "Activation precision used during evaluation, preserving the paper's low-precision inference constraint."
+    }
+   },
+   "results": {
+    "full_precision_deit_b": {
+     "type": "baseline",
+     "top1_accuracy": 81.8,
+     "weights_memory_pct": 100.0,
+     "avg_weight_bits": 32.0,
+     "activation_bits": 32.0
+    },
+    "repq_vit_deit_b": {
+     "type": "baseline",
+     "top1_accuracy": 58.92,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    },
+    "erq_dq_deit_b": {
+     "type": "baseline",
+     "top1_accuracy": 76.47,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    },
+    "mlorq_erq_dq_lorada_deit_b": {
+     "type": "proposed",
+     "top1_accuracy": 77.804,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    },
+    "full_precision_swin_b": {
+     "type": "baseline",
+     "top1_accuracy": 85.27,
+     "weights_memory_pct": 100.0,
+     "avg_weight_bits": 32.0,
+     "activation_bits": 32.0
+    },
+    "erq_dq_swin_b": {
+     "type": "baseline",
+     "top1_accuracy": 79.98,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    },
+    "mlorq_erq_dq_lorada_swin_b": {
+     "type": "proposed",
+     "top1_accuracy": 80.386,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    }
+   }
+  },
+  "imagenet_component_ablation": {
+   "description": "ImageNet Top-1 component ablation at the paper's low-memory compressed setting, comparing the complete method to variants with key components removed or replaced.",
+   "weight": 0.3,
+   "primary_metric": "top1_accuracy",
+   "metrics": {
+    "top1_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 1.0,
+     "description": "Primary ImageNet top-1 classification accuracy for the evaluated compressed artifact."
+    },
+    "top5_accuracy": {
+     "higher_is_better": true,
+     "coefficient": 0.0,
+     "description": "Informational ImageNet top-5 accuracy when emitted by an evaluator; the main reproduced scores use top-1 as the classification benefit metric."
+    },
+    "cross_entropy": {
+     "higher_is_better": false,
+     "coefficient": 0.0,
+     "description": "Informational mean validation cross-entropy when emitted by an evaluator; it is not part of the main score unless a future evaluator reports it consistently."
+    },
+    "weights_memory_pct": {
+     "higher_is_better": false,
+     "coefficient": -0.5,
+     "description": "Actual compressed weight memory as a percentage of the full-precision model memory."
+    },
+    "avg_weight_bits": {
+     "higher_is_better": false,
+     "coefficient": -0.2,
+     "description": "Average effective weight bit-width derived from the measured compressed weight memory."
+    },
+    "activation_bits": {
+     "higher_is_better": false,
+     "coefficient": -0.1,
+     "description": "Activation precision used during evaluation, preserving the paper's low-precision inference constraint."
+    }
+   },
+   "results": {
+    "full_precision_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 81.39,
+     "weights_memory_pct": 100.0,
+     "avg_weight_bits": 32.0,
+     "activation_bits": 32.0
+    },
+    "disabled_hessian_loss_deit_b": {
+     "type": "baseline",
+     "top1_accuracy": 76.1,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    },
+    "naive_adaptive_rounding_deit_b": {
+     "type": "baseline",
+     "top1_accuracy": 52.55,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    },
+    "hessian_aware_mp_deit_b": {
+     "type": "baseline",
+     "top1_accuracy": 70.04,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    },
+    "mlorq_deit_b": {
+     "type": "proposed",
+     "top1_accuracy": 76.12,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    },
+    "disabled_hessian_loss_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 39.64,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    },
+    "naive_adaptive_rounding_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 37.76,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    },
+    "hessian_aware_mp_vit_s": {
+     "type": "baseline",
+     "top1_accuracy": 29.73,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    },
+    "mlorq_vit_s": {
+     "type": "proposed",
+     "top1_accuracy": 46.55,
+     "weights_memory_pct": 9.3,
+     "avg_weight_bits": 3.0,
+     "activation_bits": 4.0
+    }
+   }
+  }
+ }
 }

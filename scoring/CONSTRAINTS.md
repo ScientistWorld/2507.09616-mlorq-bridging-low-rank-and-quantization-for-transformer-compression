@@ -2,27 +2,32 @@
 
 ## Model
 
-For the main ImageNet target, use the same pretrained transformer backbone named by the experiment. The paper's reference tables include DeiT-B, Swin-B, and ViT-S settings; the reproduced score in this workspace is the ViT-S component-ablation setting. Do not replace the backbone with a larger or newer architecture to obtain accuracy gains. The paper evaluates post-training compression of fixed pretrained models, so changing the base model would change the problem.
+Compress the fixed pretrained ViT-S `vit_small_patch16_224.augreg_in21k_ft_in1k`. Only the weights of its 49 `nn.Linear` layers are yours to set. The evaluator takes every other tensor from the pinned pretrained file, which it checks by SHA-256. A different or larger backbone, extra layers, or changed biases / LayerNorms / embeddings cannot be expressed in the artifact.
 
 ## Data
 
-Use ImageNet validation for classification evaluation and a small representative calibration subset drawn from the ImageNet training data or an equivalent unlabeled calibration split. Do not train or tune on ImageNet validation labels. Do not add external labeled data for the scored ImageNet experiments.
+- To build the compressed model, use only the pretrained model and the unlabelled ImageNet-train pool in `data/calib_pool_train.json` (5,005 images; load them with `data/calibration.py`).
+- Do not use ImageNet labels or ImageNet-val images to build or tune the compressed model. Do not use external datasets either.
+- The visible slice (`eval/train/`, 5,000 val images) is for measuring your variants only. Don't fit anything to it.
+- The hidden test uses different val images and is never available to the method.
 
 ## Compression Budget
 
-The scored compressed methods must report and satisfy the same weight-memory budget as the experiment key. For `imagenet_3bit_classification` and `imagenet_component_ablation`, compressed methods must stay at approximately 9.3% of full-precision weight memory, equivalent to about 3-bit average weights. Accuracy improvements obtained by using materially more weight memory are out of scope.
+- The memory budget of each experiment is hard: 9.3 % and 7.8125 % of the 32-bit `nn.Linear` weight memory.
+- The evaluator counts bits from the integer codes and their shapes, following `briefing/evaluation.md`. Anything over the budget scores as a failed run.
+- Bit-widths are integers from 1 to 16. Per-row scales and zero-points are free, as in the paper's memory definition.
 
-Compressed methods must report the activation precision used during evaluation. The paper-complete ImageNet protocol uses 4-bit activations for compressed models, while the reproduced score in this workspace is a documented weight-compression setting with 32-bit activations. Future improvements should either compare against the same activation setting or lower `activation_bits` while preserving accuracy; hiding full-precision activations is out of scope.
+## Fixed Evaluation Setting
 
-## Evaluation
+Activations are 32-bit and there is no activation quantization. Preprocessing is the model's standard eval transform. Neither is a knob.
 
-Report task accuracy and memory from the compressed artifact that is actually evaluated. The evaluator must not silently substitute full-precision weights, ignore low-rank factors, or recompute a different compression setting during scoring.
+## Compute
+
+The hidden test only loads artifacts and runs inference. The compressed model has to be built beforehand, by your method, from the allowed data.
 
 ## Compliance Checklist
 
-- [ ] Uses the experiment-specified pretrained backbone, not a larger replacement.
-- [ ] Uses ImageNet validation only for evaluation, not calibration-label tuning.
-- [ ] Reports actual compressed weight memory for every scored method.
-- [ ] Compressed submissions for the 3-bit experiments are at approximately 9.3% full-precision weight memory.
-- [ ] Compressed submissions report activation precision, and comparisons account for that setting.
-- [ ] Scores are computed from the submitted compressed artifact.
+- [ ] Every `nn.Linear` has exactly one entry with integer codes in range. There are no other entries.
+- [ ] Recomputed memory is within the experiment's budget.
+- [ ] Only the pretrained model and the unlabelled train pool were used to build the artifact.
+- [ ] No labels or val images were used for calibration or tuning.

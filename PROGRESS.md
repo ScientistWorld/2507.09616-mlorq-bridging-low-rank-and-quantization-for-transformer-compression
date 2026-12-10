@@ -1,5 +1,16 @@
 # Progress
 
+> **Current state (iteration 11, hardening, 2026-12-10). This supersedes the older notes below.**
+> - **Model and setting:** weight-only compression of ViT-S `vit_small_patch16_224.augreg_in21k_ft_in1k` at 32-bit activations, under two hard budgets: 9.3 % and 7.8125 % of the 32-bit `nn.Linear` memory.
+> - **Method:** `method/` implements the full MLoRQ pipeline: label-free Hessian, Hessian-aware SVD, Eq. 13/14/17 quantizer search, Pareto filtering, full-model SQNR with interpolation, exact ILP, and LoRAda at 20k iterations per layer. Calibration uses 1,024 unlabelled ImageNet-train images.
+> - **Ablations:** `mlorq_no_lorada`, `mp_only`, `hessian_aware_mp`, `near_uniform_adaround` and `near_uniform_rtn`.
+> - **Hidden test** (10,000 val images), MLoRQ top-1:
+>   - 9.3 %: 72.28;
+>   - 7.8 %: 49.77, against 24.99 for MP-only.
+> - **Seed spread** (σ over seeds 0/1/2): 0.68 at 9.3 %, 4.36 at 7.8 %.
+> - **Details:** `HARDENING.md`, and `scripts/hardening/results/summary.md` for every number.
+> - **Older notes:** the sections below describe earlier iterations: validation-set calibration, no LoRAda, 1,000-image evaluation, self-reported memory. They are kept for history.
+
 ## What Works
 
 - Paper analysis, benchmark definition, and reference metrics are populated for ImageNet transformer compression.

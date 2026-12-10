@@ -2,20 +2,26 @@
 
 ## Research Problem
 
-This benchmark is about post-training compression of pretrained transformer models under explicit weight-memory constraints. The research question is how to preserve downstream task quality when the model must be stored using a small fraction of its original full-precision weight memory.
+Post-training compression of a pretrained vision transformer under an explicit weight-memory budget: keep as much ImageNet accuracy as possible when every weight matrix has to be stored in a few bits, without labels or retraining.
 
-## Core Contribution
+## Core Contribution of the Paper
 
-The paper's contribution is a compression-allocation strategy that searches over structured compressed representations for each layer and chooses a global assignment under a memory budget. Future work should improve this family of constrained transformer-compression methods rather than changing the task or relying on a larger pretrained model.
+The paper chooses a structured compressed representation for each layer under a global memory budget. It shows the biggest gains at high compression. In this gym that shows up as the gap at the 7.8 % budget between the reference and simpler or ablated strategies.
 
 ## Approach Scope
 
-Scientists should work on transformer weight compression under a fixed memory budget. They may improve candidate generation, sensitivity estimation, calibration-data use, rounding/refinement, memory accounting, or global allocation, as long as the final artifact is a genuinely compressed version of the same pretrained model and is evaluated under the same budget.
+You may change anything that produces the artifact, for example:
+- how each layer's representation is chosen and parameterised;
+- how sensitivity or error is estimated;
+- how memory is allocated across layers;
+- how codes, scales and zero-points are fitted, including optimisation against the full-precision model on the unlabelled pool;
+- how the calibration data is used.
+
+The result must be a genuinely compressed set of `nn.Linear` weights for the same pretrained model, in the artifact format, within budget.
 
 ## Out of Bounds
 
-- Replacing the scored backbone with a larger, newer, distilled, or task-finetuned model that was not part of the fixed starting point.
-- Improving scores by increasing the compressed weight-memory budget beyond the experiment target.
-- Training a separate predictor or ensemble that bypasses compression of the specified pretrained transformer.
-- Using external labeled evaluation data to tune the compressed model for the scored validation set.
-- Switching the problem from post-training compression to full retraining, architecture search, or knowledge distillation unless the scored artifact remains a compressed version of the fixed backbone and the procedure is clearly framed as compression.
+- Using ImageNet labels, ImageNet-val images or external data to build or tune the artifact.
+- Exceeding the memory budget, or trying to store information outside the counted codes. Per-row scales and zeros are free by definition and may not be misused to carry whole weight matrices; they are vectors of fixed length.
+- Changing anything the evaluator pins: the backbone, the non-Linear tensors, preprocessing, activation precision, the test images.
+- Editing the evaluators (`eval/`, `scripts/evaluate*.sh`) or the scores files by hand.

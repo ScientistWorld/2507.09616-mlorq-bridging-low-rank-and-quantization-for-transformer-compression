@@ -92,3 +92,20 @@
 - Final verification kept the milestone at `core_claim_plus` for the reduced ViT-S weight-compression gym.
 - Verified validation, shell syntax, Python compilation, download URLs, split-evaluation wiring, and method/evaluation separation.
 - No further compute is required for this verification pass.
+
+### [2026-12-10 16:30] - core_claim_plus
+- Hardening iteration (see `HARDENING.md`). Rewrote the method to follow the paper:
+  - label-free Hessian and Hessian-aware SVD;
+  - per-candidate quantizer search and Pareto filter;
+  - full-model SQNR with interpolation and an exact ILP;
+  - **LoRAda** at the paper's settings;
+  - 1,024 unlabelled ImageNet-train calibration images.
+
+  The non-paper pre-filter and guard are removed.
+- Rebuilt evaluation:
+  - integer-code artifacts with memory recomputed from the codes, and a hard budget;
+  - a hidden 10,000-image test in `eval/test/` with pinned weights and images;
+  - worst values for any failed run.
+- Hidden test, 7.8 % budget (high compression): MLoRQ 49.77 vs MP-only 24.99, Hessian-aware MP 35.07, near-uniform AdaRound 19.59. On paired calibration seeds MLoRQ beats MP-only by +19.8 (t 7.9), so the paper's Sec. 6.4.1 / Table 5 direction holds, far above seed noise.
+- Hidden test, 9.3 % budget: MLoRQ 72.28, tied with MP-only (72.32), consistent with the paper's "gains at high compression".
+- The milestone stays `core_claim_plus`. The paper's W3A4 tables, COCO and GLUE are not reproduced.

@@ -1,7 +1,13 @@
 # Experiment Overview
 
-## imagenet_component_ablation
+## imagenet_vits_7p8pct
 
-Tests whether the complete compressed-model system outperforms variants where important design choices are removed or replaced. The purpose is to separate the claimed source of the paper's improvement from generic effects of using any compressed model at the same memory target.
+Asks how much ImageNet accuracy a pretrained vision transformer keeps when its weight matrices must fit in a very small memory budget (about 2.5 bits per weight on average). This is the high-compression regime, where naive low-bit storage collapses to near-chance accuracy.
+- It shows whether a compression strategy can still pick a good representation for each layer when memory is scarce.
+- The baselines are ablations of the reference pipeline and a simple uniform-precision allocation. On paired calibration seeds the reference beats them by 12–28 points, far more than seed noise.
 
-All compressed submissions in this experiment are evaluated under the same low-memory weight budget. The paper target uses 4-bit activations, and the `activation_bits` metric records whether a run satisfies that constraint; weight-only diagnostic runs must keep the same weight-memory budget and report full-precision activations explicitly.
+## imagenet_vits_9p3pct
+
+The same question at a moderate budget (about 3 bits per weight).
+- Here several reasonable strategies land within about one point of each other, below full precision. Gains mostly come from how faithfully each layer's weights are reproduced, more than from how memory is split between layers.
+- This experiment checks that a method that does well under high compression doesn't lose accuracy at the moderate budget.
