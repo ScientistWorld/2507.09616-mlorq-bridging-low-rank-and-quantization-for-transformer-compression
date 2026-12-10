@@ -1,0 +1,24 @@
+{
+  "experiments": {
+    "imagenet_component_ablation": {
+      "results": {
+        "full_precision_vit_s": {
+          "top1_accuracy": 82.3,
+          "top5_accuracy": 95.3,
+          "cross_entropy": 0.6749359645843506,
+          "weights_memory_pct": 100.0,
+          "avg_weight_bits": 32.0,
+          "activation_bits": 32.0
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 81.6,
+          "top5_accuracy": 95.6,
+          "cross_entropy": 0.7020758266448974,
+          "weights_memory_pct": 9.375,
+          "avg_weight_bits": 3.0,
+          "activation_bits": 32.0
+        }
+      }
+    }
+  }
+}

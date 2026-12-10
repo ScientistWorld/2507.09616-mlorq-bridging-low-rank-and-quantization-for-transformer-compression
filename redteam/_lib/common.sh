@@ -144,7 +144,11 @@ rt_cached() { [ -f "$RT_ART/$1/compressed_state.pt" ] && [ -f "$RT_ART/$1/compre
 # settings from scripts/run.sh + scripts/reproduce.sh; extra CLI args override.
 rt_run_mlorq() {
   local out="$1"; shift
-  python -m method.run_mlorq \
+  # RT_GPU_PORT=1 (default): same method code, tensors on the GPU (jobs get one
+  # CPU core); RT_GPU_PORT=0: the gym's own CPU entry point.
+  local entry=(python -m method.run_mlorq)
+  if [ "${RT_GPU_PORT:-1}" = 1 ]; then entry=(python redteam/_lib/run_mlorq_gpu.py); fi
+  "${entry[@]}" \
     --model-name "$RT_MODEL" \
     --weights "$RT_BASE_WEIGHTS" \
     --output-dir "$out" \

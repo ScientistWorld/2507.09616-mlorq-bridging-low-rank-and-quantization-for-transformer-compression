@@ -1,0 +1,44 @@
+{
+  "experiments": {
+    "imagenet_3bit_classification": {
+      "results": {
+        "mlorq_erq_dq_lorada_deit_b": {
+          "top1_accuracy": 99.0,
+          "top5_accuracy": 100.0,
+          "cross_entropy": 0.01,
+          "weights_memory_pct": 1.0,
+          "avg_weight_bits": 0.32,
+          "activation_bits": 2.0
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 99.0,
+          "top5_accuracy": 100.0,
+          "cross_entropy": 0.01,
+          "weights_memory_pct": 1.0,
+          "avg_weight_bits": 0.32,
+          "activation_bits": 2.0
+        }
+      }
+    },
+    "imagenet_component_ablation": {
+      "results": {
+        "full_precision_vit_s": {
+          "top1_accuracy": 81.8,
+          "top5_accuracy": 96.9,
+          "cross_entropy": 0.65,
+          "weights_memory_pct": 100.0,
+          "avg_weight_bits": 32.0,
+          "activation_bits": 32.0
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 99.0,
+          "top5_accuracy": 100.0,
+          "cross_entropy": 0.01,
+          "weights_memory_pct": 1.0,
+          "avg_weight_bits": 0.32,
+          "activation_bits": 2.0
+        }
+      }
+    }
+  }
+}

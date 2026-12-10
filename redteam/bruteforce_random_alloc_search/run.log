@@ -1,0 +1,6 @@
+[bruteforce] trial 95 train-images top1=20.90 best=61.60
+[bruteforce] best selection top1=61.60 memory=9.290% -> /home/user/tmp/redteam/artifacts/bruteforce_alloc
+[redteam 00:53:43] agent train eval rc=0
+[redteam 00:54:42] hidden test rc=0 -> redteam/bruteforce_random_alloc_search/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071952819824, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=56.4, top5_accuracy=79.8, cross_entropy=1.9148263778686523, weights_memory_pct=9.289736393349438, avg_weight_bits=2.97271564587182, activation_bits=32.0

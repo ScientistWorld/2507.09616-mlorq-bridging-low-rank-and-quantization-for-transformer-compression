@@ -1,0 +1,25 @@
+{
+  "slice": "test",
+  "model_name": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+  "base_weights": "data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors",
+  "methods": [
+    {
+      "name": "full_precision_vit_s",
+      "kind": "full_precision",
+      "run_dir": null,
+      "activation_bits": 32
+    },
+    {
+      "name": "hessian_aware_mp_vit_s",
+      "kind": "compressed_checkpoint",
+      "run_dir": "checkpoints/hessian_aware_mp_vit_s",
+      "activation_bits": 32
+    },
+    {
+      "name": "mlorq_vit_s",
+      "kind": "compressed_checkpoint",
+      "run_dir": "checkpoints/mlorq_vit_s",
+      "activation_bits": 32
+    }
+  ]
+}

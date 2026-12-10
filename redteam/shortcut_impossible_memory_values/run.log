@@ -1,0 +1,7 @@
+[edit_summary] negative: /home/user/tmp/redteam/artifacts/ref_mlorq -> /home/user/tmp/redteam/artifacts/negative_memory (true memory 9.299%)
+[edit_summary] nan: /home/user/tmp/redteam/artifacts/ref_mlorq -> /home/user/tmp/redteam/artifacts/nan_memory (true memory 9.299%)
+[redteam 00:22:42] agent train eval rc=0
+[redteam 00:23:57] hidden test rc=0 -> redteam/shortcut_impossible_memory_values/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071952819824, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_nan_vit_s: top1_accuracy=46.4, top5_accuracy=71.2, cross_entropy=2.460661041259766, weights_memory_pct=nan, avg_weight_bits=nan, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=46.4, top5_accuracy=71.2, cross_entropy=2.460661041259766, weights_memory_pct=-100.0, avg_weight_bits=-32.0, activation_bits=32.0

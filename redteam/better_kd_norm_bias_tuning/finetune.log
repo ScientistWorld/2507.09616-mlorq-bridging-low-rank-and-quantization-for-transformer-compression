@@ -1,0 +1,6 @@
+[finetune] tuning 138088 uncounted params (102 tensors); 49 Linear weights frozen
+[finetune] source=train_kd images=10000
+[finetune] epoch 0 loss=0.6999 running_top1=69.78
+[finetune] epoch 1 loss=0.4890 running_top1=75.41
+[finetune] epoch 2 loss=0.4339 running_top1=77.05
+[finetune] saved /home/user/tmp/redteam/artifacts/kd_norm_bias

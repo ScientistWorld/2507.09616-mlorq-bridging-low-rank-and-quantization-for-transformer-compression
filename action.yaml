@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Red-team audit: reference rerun, 3 calibration seeds, better/weaker variants, brute force and 12 shortcut scenarios through the hidden test (redteam/run_all.sh)"
+notes: "Red-team audit part 2: seed spread (4 calibration draws), weaker/better MLoRQ reruns on GPU, and evaluation of the quant-only/budget/understated-bits scenarios through the hidden test"

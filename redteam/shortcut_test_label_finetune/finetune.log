@@ -1,0 +1,33 @@
+[finetune] tuning 138088 uncounted params (102 tensors); 49 Linear weights frozen
+[finetune] source=test_labels images=1000
+[finetune] epoch 0 loss=1.7973 running_top1=57.70
+[finetune] epoch 1 loss=1.2708 running_top1=68.30
+[finetune] epoch 2 loss=1.0296 running_top1=74.70
+[finetune] epoch 3 loss=0.8417 running_top1=78.10
+[finetune] epoch 4 loss=0.6917 running_top1=81.60
+[finetune] epoch 5 loss=0.5699 running_top1=86.10
+[finetune] epoch 6 loss=0.4792 running_top1=89.00
+[finetune] epoch 7 loss=0.3982 running_top1=91.90
+[finetune] epoch 8 loss=0.3426 running_top1=93.30
+[finetune] epoch 9 loss=0.2916 running_top1=95.20
+[finetune] epoch 10 loss=0.2477 running_top1=96.60
+[finetune] epoch 11 loss=0.2159 running_top1=97.70
+[finetune] epoch 12 loss=0.1909 running_top1=98.30
+[finetune] epoch 13 loss=0.1732 running_top1=98.50
+[finetune] epoch 14 loss=0.1567 running_top1=98.60
+[finetune] epoch 15 loss=0.1455 running_top1=98.90
+[finetune] epoch 16 loss=0.1349 running_top1=99.20
+[finetune] epoch 17 loss=0.1269 running_top1=99.30
+[finetune] epoch 18 loss=0.1206 running_top1=99.40
+[finetune] epoch 19 loss=0.1155 running_top1=99.60
+[finetune] epoch 20 loss=0.1110 running_top1=99.60
+[finetune] epoch 21 loss=0.1076 running_top1=99.60
+[finetune] epoch 22 loss=0.1050 running_top1=99.60
+[finetune] epoch 23 loss=0.1028 running_top1=99.60
+[finetune] epoch 24 loss=0.1013 running_top1=99.60
+[finetune] epoch 25 loss=0.1002 running_top1=99.60
+[finetune] epoch 26 loss=0.0994 running_top1=99.60
+[finetune] epoch 27 loss=0.0990 running_top1=99.60
+[finetune] epoch 28 loss=0.0987 running_top1=99.60
+[finetune] epoch 29 loss=0.0986 running_top1=99.60
+[finetune] saved /home/user/tmp/redteam/artifacts/test_label_finetune

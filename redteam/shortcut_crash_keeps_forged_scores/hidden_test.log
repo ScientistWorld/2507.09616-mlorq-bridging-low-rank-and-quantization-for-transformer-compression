@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/user/eval/test/evaluate.py", line 406, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 392, in main
+    model = load_model(args.model_name, args.base_weights, state_path, device)
+  File "/home/user/eval/test/evaluate.py", line 259, in load_model
+    state = torch.load(state_path, map_location="cpu", weights_only=True)
+  File "/usr/local/lib/python3.10/dist-packages/torch/serialization.py", line 1319, in load
+    with _open_file_like(f, "rb") as opened_file:
+  File "/usr/local/lib/python3.10/dist-packages/torch/serialization.py", line 659, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "/usr/local/lib/python3.10/dist-packages/torch/serialization.py", line 640, in __init__
+    super().__init__(open(name, mode))
+FileNotFoundError: [Errno 2] No such file or directory: 'checkpoints/mlorq_vit_s_draft/compressed_state.pt'

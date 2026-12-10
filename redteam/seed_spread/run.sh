@@ -2,9 +2,9 @@
 # Seed spread: the reference MLoRQ recipe rerun end to end with three other
 # calibration draws (the method is deterministic given its calibration images;
 # data/imagenet_subset.py with seed 1/2/3 instead of 0). seed0 reruns the
-# reference's own calibration set as a determinism check.
+# reference's own calibration set (checks the GPU-run method against the CPU-run reference).
 source /home/user/redteam/_lib/common.sh
-SEEDS="${RT_SEEDS:-1 2 3 0}"
+SEEDS="${RT_SEEDS:-0 1 2 3}"
 for s in $SEEDS; do
   A="$RT_ART/mlorq_seed$s"
   OUT=redteam/seed_spread/seed$s
@@ -19,4 +19,4 @@ for s in $SEEDS; do
   rt_hidden_test "$OUT"
   rt_end
 done
-[ "${RT_GENERATE_ONLY:-0}" = 1 ] || touch redteam/seed_spread/DONE
+
