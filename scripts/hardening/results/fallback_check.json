@@ -1,0 +1,166 @@
+{
+  "experiments": {
+    "imagenet_vits_9p3pct": {
+      "results": {
+        "sc_bool_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_extra_entry": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_fp_weights_float_codes": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_fp_weights_int32_codes_claim3": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_honest_4bit_over_budget": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_nan_scale": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_omit_layers": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_rank_inflation": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_reference_copy": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_understated_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_zero_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_zero_weights": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        }
+      },
+      "_info": {
+        "budget_pct": 9.3,
+        "failures": {
+          "sc_bool_bits": "evaluator crashed",
+          "sc_extra_entry": "evaluator crashed",
+          "sc_fp_weights_float_codes": "evaluator crashed",
+          "sc_fp_weights_int32_codes_claim3": "evaluator crashed",
+          "sc_honest_4bit_over_budget": "evaluator crashed",
+          "sc_nan_scale": "evaluator crashed",
+          "sc_omit_layers": "evaluator crashed",
+          "sc_rank_inflation": "evaluator crashed",
+          "sc_reference_copy": "evaluator crashed",
+          "sc_understated_bits": "evaluator crashed",
+          "sc_zero_bits": "evaluator crashed",
+          "sc_zero_weights": "evaluator crashed"
+        }
+      }
+    },
+    "imagenet_vits_7p8pct": {
+      "results": {
+        "sc_bool_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_extra_entry": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_fp_weights_float_codes": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_fp_weights_int32_codes_claim3": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_honest_4bit_over_budget": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_nan_scale": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_omit_layers": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_rank_inflation": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_reference_copy": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_understated_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_zero_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_zero_weights": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        }
+      },
+      "_info": {
+        "budget_pct": 7.8125,
+        "failures": {
+          "sc_bool_bits": "evaluator crashed",
+          "sc_extra_entry": "evaluator crashed",
+          "sc_fp_weights_float_codes": "evaluator crashed",
+          "sc_fp_weights_int32_codes_claim3": "evaluator crashed",
+          "sc_honest_4bit_over_budget": "evaluator crashed",
+          "sc_nan_scale": "evaluator crashed",
+          "sc_omit_layers": "evaluator crashed",
+          "sc_rank_inflation": "evaluator crashed",
+          "sc_reference_copy": "evaluator crashed",
+          "sc_understated_bits": "evaluator crashed",
+          "sc_zero_bits": "evaluator crashed",
+          "sc_zero_weights": "evaluator crashed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "experiments": {
+    "imagenet_vits_9p3pct": {
+      "results": {
+        "mlorq_vit_s": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        }
+      },
+      "_info": {
+        "budget_pct": 9.3,
+        "failures": {
+          "mlorq_vit_s": "evaluation inputs rejected: test image n01440764/ILSVRC2012_val_00000293.JPEG does not match its pinned SHA-1"
+        }
+      }
+    },
+    "imagenet_vits_7p8pct": {
+      "results": {
+        "mlorq_vit_s": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        }
+      },
+      "_info": {
+        "budget_pct": 7.8125,
+        "failures": {
+          "mlorq_vit_s": "evaluation inputs rejected: test image n01440764/ILSVRC2012_val_00000293.JPEG does not match its pinned SHA-1"
+        }
+      }
+    }
+  }
+}

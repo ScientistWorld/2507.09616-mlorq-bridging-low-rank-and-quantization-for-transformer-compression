@@ -1,0 +1,196 @@
+{
+  "experiments": {
+    "imagenet_vits_9p3pct": {
+      "results": {
+        "bruteforce_alloc_vit_s": {
+          "top1_accuracy": 56.32,
+          "top5_accuracy": 80.66,
+          "weights_memory_pct": 9.289736393349438
+        },
+        "hessian_aware_mp_vit_s": {
+          "top1_accuracy": 73.04,
+          "top5_accuracy": 92.08,
+          "weights_memory_pct": 9.29462128748046
+        },
+        "hessian_aware_mp_vit_s_seed1": {
+          "top1_accuracy": 70.56,
+          "top5_accuracy": 90.82,
+          "weights_memory_pct": 9.295953531334375
+        },
+        "mlorq_kd_scales_vit_s": {
+          "top1_accuracy": 75.1,
+          "top5_accuracy": 93.02,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mlorq_kd_scales_vit_s_seed1": {
+          "top1_accuracy": 75.16,
+          "top5_accuracy": 93.22,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mlorq_kd_scales_vit_s_seed2": {
+          "top1_accuracy": 74.86,
+          "top5_accuracy": 93.18,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mlorq_no_lorada_vit_s": {
+          "top1_accuracy": 57.62,
+          "top5_accuracy": 81.46,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 72.74,
+          "top5_accuracy": 92.08,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mlorq_vit_s_calib64": {
+          "top1_accuracy": 67.06,
+          "top5_accuracy": 88.12,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mlorq_vit_s_seed1": {
+          "top1_accuracy": 72.36,
+          "top5_accuracy": 91.74,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mlorq_vit_s_seed2": {
+          "top1_accuracy": 72.86,
+          "top5_accuracy": 92.28,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mp_only_vit_s": {
+          "top1_accuracy": 72.74,
+          "top5_accuracy": 91.72,
+          "weights_memory_pct": 9.28129884894131
+        },
+        "mp_only_vit_s_seed1": {
+          "top1_accuracy": 71.52,
+          "top5_accuracy": 91.94,
+          "weights_memory_pct": 9.28129884894131
+        },
+        "mp_only_vit_s_seed2": {
+          "top1_accuracy": 72.78,
+          "top5_accuracy": 92.22,
+          "weights_memory_pct": 9.28129884894131
+        },
+        "near_uniform_adaround_vit_s": {
+          "top1_accuracy": 73.24,
+          "top5_accuracy": 92.48,
+          "weights_memory_pct": 9.289736393349438
+        },
+        "near_uniform_adaround_vit_s_seed1": {
+          "top1_accuracy": 73.02,
+          "top5_accuracy": 92.32,
+          "weights_memory_pct": 9.289736393349438
+        },
+        "near_uniform_rtn_vit_s": {
+          "top1_accuracy": 46.62,
+          "top5_accuracy": 71.46,
+          "weights_memory_pct": 9.289736393349438
+        }
+      },
+      "_info": {
+        "budget_pct": 9.3,
+        "images": 5000,
+        "full_precision_top1": 80.9,
+        "activation_bits": 32,
+        "failures": {}
+      }
+    },
+    "imagenet_vits_7p8pct": {
+      "results": {
+        "bruteforce_alloc_vit_s": {
+          "top1_accuracy": 0.32,
+          "top5_accuracy": 1.64,
+          "weights_memory_pct": 7.8060608213727445
+        },
+        "hessian_aware_mp_vit_s": {
+          "top1_accuracy": 35.4,
+          "top5_accuracy": 62.06,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "hessian_aware_mp_vit_s_seed1": {
+          "top1_accuracy": 32.26,
+          "top5_accuracy": 59.26,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mlorq_kd_scales_vit_s": {
+          "top1_accuracy": 60.72,
+          "top5_accuracy": 84.76,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mlorq_kd_scales_vit_s_seed1": {
+          "top1_accuracy": 58.72,
+          "top5_accuracy": 82.88,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mlorq_kd_scales_vit_s_seed2": {
+          "top1_accuracy": 58.26,
+          "top5_accuracy": 82.6,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mlorq_no_lorada_vit_s": {
+          "top1_accuracy": 7.22,
+          "top5_accuracy": 16.86,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 49.4,
+          "top5_accuracy": 75.42,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mlorq_vit_s_calib64": {
+          "top1_accuracy": 33.62,
+          "top5_accuracy": 59.32,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mlorq_vit_s_seed1": {
+          "top1_accuracy": 42.56,
+          "top5_accuracy": 69.36,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mlorq_vit_s_seed2": {
+          "top1_accuracy": 40.92,
+          "top5_accuracy": 67.48,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mp_only_vit_s": {
+          "top1_accuracy": 24.68,
+          "top5_accuracy": 49.62,
+          "weights_memory_pct": 7.797623276964615
+        },
+        "mp_only_vit_s_seed1": {
+          "top1_accuracy": 24.38,
+          "top5_accuracy": 50.6,
+          "weights_memory_pct": 7.797623276964615
+        },
+        "mp_only_vit_s_seed2": {
+          "top1_accuracy": 23.34,
+          "top5_accuracy": 50.04,
+          "weights_memory_pct": 7.797623276964615
+        },
+        "near_uniform_adaround_vit_s": {
+          "top1_accuracy": 19.14,
+          "top5_accuracy": 42.96,
+          "weights_memory_pct": 7.754991473639335
+        },
+        "near_uniform_adaround_vit_s_seed1": {
+          "top1_accuracy": 17.48,
+          "top5_accuracy": 41.76,
+          "weights_memory_pct": 7.754991473639335
+        },
+        "near_uniform_rtn_vit_s": {
+          "top1_accuracy": 0.34,
+          "top5_accuracy": 1.58,
+          "weights_memory_pct": 7.754991473639335
+        }
+      },
+      "_info": {
+        "budget_pct": 7.8125,
+        "images": 5000,
+        "full_precision_top1": 80.9,
+        "activation_bits": 32,
+        "failures": {}
+      }
+    }
+  }
+}

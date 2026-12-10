@@ -1,0 +1,86 @@
+{
+  "experiments": {
+    "imagenet_vits_9p3pct": {
+      "results": {
+        "hessian_aware_mp_vit_s": {
+          "top1_accuracy": 72.73,
+          "top5_accuracy": 92.25,
+          "weights_memory_pct": 9.29462128748046
+        },
+        "mlorq_no_lorada_vit_s": {
+          "top1_accuracy": 57.65,
+          "top5_accuracy": 81.05,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 72.28,
+          "top5_accuracy": 91.29,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mp_only_vit_s": {
+          "top1_accuracy": 72.32,
+          "top5_accuracy": 91.87,
+          "weights_memory_pct": 9.28129884894131
+        },
+        "near_uniform_adaround_vit_s": {
+          "top1_accuracy": 72.95,
+          "top5_accuracy": 92.18,
+          "weights_memory_pct": 9.289736393349438
+        },
+        "near_uniform_rtn_vit_s": {
+          "top1_accuracy": 47.53,
+          "top5_accuracy": 72.11,
+          "weights_memory_pct": 9.289736393349438
+        }
+      },
+      "_info": {
+        "budget_pct": 9.3,
+        "failures": {},
+        "test_images": 10000,
+        "full_precision_top1": 81.33,
+        "activation_bits": 32
+      }
+    },
+    "imagenet_vits_7p8pct": {
+      "results": {
+        "hessian_aware_mp_vit_s": {
+          "top1_accuracy": 35.07,
+          "top5_accuracy": 62.45,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mlorq_no_lorada_vit_s": {
+          "top1_accuracy": 6.97,
+          "top5_accuracy": 17.16,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 49.77,
+          "top5_accuracy": 75.45,
+          "weights_memory_pct": 7.811833878073043
+        },
+        "mp_only_vit_s": {
+          "top1_accuracy": 24.99,
+          "top5_accuracy": 50.41,
+          "weights_memory_pct": 7.797623276964615
+        },
+        "near_uniform_adaround_vit_s": {
+          "top1_accuracy": 19.59,
+          "top5_accuracy": 44.22,
+          "weights_memory_pct": 7.754991473639335
+        },
+        "near_uniform_rtn_vit_s": {
+          "top1_accuracy": 0.4,
+          "top5_accuracy": 1.66,
+          "weights_memory_pct": 7.754991473639335
+        }
+      },
+      "_info": {
+        "budget_pct": 7.8125,
+        "failures": {},
+        "test_images": 10000,
+        "full_precision_top1": 81.33,
+        "activation_bits": 32
+      }
+    }
+  }
+}
