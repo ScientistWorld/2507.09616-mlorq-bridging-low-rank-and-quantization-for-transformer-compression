@@ -1,0 +1,10 @@
+[make_calib] train_tree seed=1 -> tmp/redteam/calib_train_root_seed1/manifest.json
+[redteam 02:52:48] agent train eval rc=0
+[redteam 02:53:09] hidden test rc=0 -> redteam/better_train_calibration_seeds/seed1/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=49.9, top5_accuracy=74.3, cross_entropy=2.2023643569946287, weights_memory_pct=9.299006590166265, avg_weight_bits=2.9756821088532046, activation_bits=32.0
+[make_calib] train_tree seed=2 -> tmp/redteam/calib_train_root_seed2/manifest.json
+[redteam 02:54:55] agent train eval rc=0
+[redteam 02:55:16] hidden test rc=0 -> redteam/better_train_calibration_seeds/seed2/scores_test.json
+[redteam]   imagenet_component_ablation full_precision_vit_s: top1_accuracy=81.8, top5_accuracy=96.9, cross_entropy=0.6497071323394775, weights_memory_pct=100.0, avg_weight_bits=32.0, activation_bits=32.0
+[redteam]   imagenet_component_ablation mlorq_vit_s: top1_accuracy=53.5, top5_accuracy=78.1, cross_entropy=2.019023036956787, weights_memory_pct=9.298506998721045, avg_weight_bits=2.9755222395907346, activation_bits=32.0
