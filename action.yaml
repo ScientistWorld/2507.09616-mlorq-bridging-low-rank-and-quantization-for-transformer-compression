@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
+action: done
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Resubmit of the hardening study after the previous job's node died (hive: 'Worker node died'). Resumable: smoke stage already passed, 5 finished artifacts are skipped; remaining reference/baseline/seed/variant runs, KD, scoring, shortcut + integrity suite and graded entry points run as before. Adds a GPU heartbeat log."
+notes: "Hardening complete (HARDENING.md). Method rewritten to follow the paper: LFH Hessian, Hessian-aware SVD, quantizer search, Pareto filter, SQNR + interpolation, exact ILP, LoRAda; 1024 unlabelled train calibration images. Evaluation: integer-code artifacts, memory recomputed from the codes, hard budgets; self-contained hidden test (10k val images, pinned hashes) that deletes and rewrites scores_test.json and gives worst values to failed runs, with a stdlib crash fallback. Hidden test top-1, MLoRQ: 72.28 (9.3%), 49.77 (7.8%). At 7.8% MLoRQ beats MP-only by +19.8 on paired seeds (t 7.9). Better variant (KD-tuned scales) ranks +3.06; all baselines, brute force (-15.7) and shortcuts (-49) rank below the reference. Open: near-uniform AdaRound is ~1.2 points above MLoRQ at 9.3% alone. validate.py --post-design passes."
