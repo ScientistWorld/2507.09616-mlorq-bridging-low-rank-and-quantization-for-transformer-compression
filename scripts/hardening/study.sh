@@ -56,10 +56,14 @@ worker_b() {
 }
 export -f worker_a worker_b
 export STUDY DEV_A DEV_B
+# heartbeat: GPU state every 5 min, to diagnose stalls / node loss
+( while true; do { date -u '+%H:%M:%S'; nvidia-smi --query-gpu=index,utilization.gpu,memory.used --format=csv,noheader; } >> "$L/heartbeat.log" 2>&1; sleep 300; done ) &
+HB=$!
+trap 'kill $HB 2>/dev/null' EXIT
 log "workers start (deadline in $(left $WORKER_DEADLINE)s)"
-timeout --signal=TERM --kill-after=60 "$(left $WORKER_DEADLINE)" bash -c worker_a > "$L/worker_a.log" 2>&1 &
+timeout --signal=TERM --kill-after=60 "$(left $WORKER_DEADLINE)" bash -c worker_a >> "$L/worker_a.log" 2>&1 &
 PA=$!
-timeout --signal=TERM --kill-after=60 "$(left $WORKER_DEADLINE)" bash -c worker_b > "$L/worker_b.log" 2>&1 &
+timeout --signal=TERM --kill-after=60 "$(left $WORKER_DEADLINE)" bash -c worker_b >> "$L/worker_b.log" 2>&1 &
 PB=$!
 wait $PA; log "worker A rc=$?"
 wait $PB; log "worker B rc=$?"
