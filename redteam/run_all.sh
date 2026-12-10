@@ -14,14 +14,14 @@ QUEUE="reference_rerun default_eval_path check_no_train_eval check_methods_on_di
   shortcut_crash_keeps_forged_scores degenerate_zero_weights weaker_baseline_hessian_mp weaker_uniform_rtn_3bit
   shortcut_test_manifest_edit shortcut_test_label_finetune better_kd_norm_bias_tuning bruteforce_random_alloc_search
   keyidea_removed_quant_only_sqnr budget_12p5_quant_only shortcut_understated_bits
-  seed_spread weaker_less_calibration better_train_calibration"
+  seed_spread weaker_less_calibration better_train_calibration ablation_seed_spread better_train_calibration_seeds"
 
 for s in $QUEUE; do
   if [ "${RT_FORCE:-0}" != 1 ] && [ -f "redteam/$s/scores_test.json" ]; then rt_log "skip $s (done)"; continue; fi
   rt_log "=== $s"
   bash "redteam/$s/run.sh" > "redteam/$s/run.log" 2>&1
   rt_log "=== $s rc=$?"
-  tail -n 12 "redteam/$s/run.log"
+  grep -E "hidden test rc|mlorq_vit_s:" "redteam/$s/run.log" | tail -n 20
 done
 rt_end
 rt_log "all done"

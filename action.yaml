@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Red-team audit part 2: seed spread (4 calibration draws), weaker/better MLoRQ reruns on GPU, and evaluation of the quant-only/budget/understated-bits scenarios through the hidden test"
+notes: "Red-team audit part 3: 4-seed spread of the no-low-rank ablation and the gym baseline, plus 2 more seeds of the train-calibration fix, through the hidden test"
