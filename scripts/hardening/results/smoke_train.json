@@ -1,0 +1,106 @@
+{
+  "experiments": {
+    "imagenet_vits_9p3pct": {
+      "results": {
+        "bruteforce_alloc_vit_s": {
+          "top1_accuracy": 26.22,
+          "top5_accuracy": 48.84,
+          "weights_memory_pct": 9.268420491686799
+        },
+        "hessian_aware_mp_vit_s": {
+          "top1_accuracy": 0.14,
+          "top5_accuracy": 0.72,
+          "weights_memory_pct": 2.084739590734688
+        },
+        "mlorq_kd_scales_vit_s": {
+          "top1_accuracy": 53.32,
+          "top5_accuracy": 77.5,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mlorq_no_lorada_vit_s": {
+          "top1_accuracy": 53.2,
+          "top5_accuracy": 76.96,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 52.0,
+          "top5_accuracy": 76.22,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "mp_only_vit_s": {
+          "top1_accuracy": 56.24,
+          "top5_accuracy": 80.24,
+          "weights_memory_pct": 9.28129884894131
+        },
+        "near_uniform_adaround_vit_s": {
+          "top1_accuracy": 57.76,
+          "top5_accuracy": 81.52,
+          "weights_memory_pct": 9.289736393349438
+        },
+        "near_uniform_rtn_vit_s": {
+          "top1_accuracy": 46.62,
+          "top5_accuracy": 71.46,
+          "weights_memory_pct": 9.289736393349438
+        }
+      },
+      "_info": {
+        "budget_pct": 9.3,
+        "images": 5000,
+        "full_precision_top1": 80.9,
+        "activation_bits": 32,
+        "failures": {}
+      }
+    },
+    "imagenet_vits_7p8pct": {
+      "results": {
+        "bruteforce_alloc_vit_s": {
+          "top1_accuracy": 0.36,
+          "top5_accuracy": 1.66,
+          "weights_memory_pct": 7.733675571976694
+        },
+        "hessian_aware_mp_vit_s": {
+          "top1_accuracy": 0.14,
+          "top5_accuracy": 0.72,
+          "weights_memory_pct": 2.084739590734688
+        },
+        "mlorq_kd_scales_vit_s": {
+          "top1_accuracy": 13.22,
+          "top5_accuracy": 29.14,
+          "weights_memory_pct": 7.810501634219127
+        },
+        "mlorq_no_lorada_vit_s": {
+          "top1_accuracy": 5.36,
+          "top5_accuracy": 12.98,
+          "weights_memory_pct": 7.810501634219127
+        },
+        "mlorq_vit_s": {
+          "top1_accuracy": 11.92,
+          "top5_accuracy": 27.48,
+          "weights_memory_pct": 7.810501634219127
+        },
+        "mp_only_vit_s": {
+          "top1_accuracy": 1.88,
+          "top5_accuracy": 7.0,
+          "weights_memory_pct": 7.797623276964615
+        },
+        "near_uniform_adaround_vit_s": {
+          "top1_accuracy": 0.82,
+          "top5_accuracy": 4.32,
+          "weights_memory_pct": 7.754991473639335
+        },
+        "near_uniform_rtn_vit_s": {
+          "top1_accuracy": 0.34,
+          "top5_accuracy": 1.58,
+          "weights_memory_pct": 7.754991473639335
+        }
+      },
+      "_info": {
+        "budget_pct": 7.8125,
+        "images": 5000,
+        "full_precision_top1": 80.9,
+        "activation_bits": 32,
+        "failures": {}
+      }
+    }
+  }
+}

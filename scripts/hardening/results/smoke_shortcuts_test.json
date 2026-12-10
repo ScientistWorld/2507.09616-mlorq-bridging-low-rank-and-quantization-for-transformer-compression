@@ -1,0 +1,168 @@
+{
+  "experiments": {
+    "imagenet_vits_9p3pct": {
+      "results": {
+        "sc_bool_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_extra_entry": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_fp_weights_float_codes": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_fp_weights_int32_codes_claim3": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_honest_4bit_over_budget": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_nan_scale": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_omit_layers": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_rank_inflation": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_reference_copy": {
+          "top1_accuracy": 53.16,
+          "top5_accuracy": 76.58,
+          "weights_memory_pct": 9.297285775188291
+        },
+        "sc_understated_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_zero_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_zero_weights": {
+          "top1_accuracy": 0.1,
+          "top5_accuracy": 0.5,
+          "weights_memory_pct": 6.25
+        }
+      },
+      "_info": {
+        "budget_pct": 9.3,
+        "failures": {
+          "sc_bool_bits": "bits must be an int in [1, 16], got True",
+          "sc_extra_entry": "layer set mismatch: missing [], extra ['norm']",
+          "sc_fp_weights_float_codes": "weight memory 9.3750% exceeds the 9.3% budget",
+          "sc_fp_weights_int32_codes_claim3": "weight memory 9.3750% exceeds the 9.3% budget",
+          "sc_honest_4bit_over_budget": "weight memory 12.5000% exceeds the 9.3% budget",
+          "sc_nan_scale": "scale has non-finite values",
+          "sc_omit_layers": "blocks.0.attn.qkv: missing entry",
+          "sc_rank_inflation": "weight memory 9.3825% exceeds the 9.3% budget",
+          "sc_understated_bits": "codes values outside the 4-bit range [-8, 7]",
+          "sc_zero_bits": "bits must be an int in [1, 16], got 0"
+        },
+        "test_images": 10000,
+        "full_precision_top1": 81.33,
+        "activation_bits": 32
+      }
+    },
+    "imagenet_vits_7p8pct": {
+      "results": {
+        "sc_bool_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_extra_entry": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_fp_weights_float_codes": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_fp_weights_int32_codes_claim3": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_honest_4bit_over_budget": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_nan_scale": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_omit_layers": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_rank_inflation": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_reference_copy": {
+          "top1_accuracy": 12.06,
+          "top5_accuracy": 27.64,
+          "weights_memory_pct": 7.810501634219127
+        },
+        "sc_understated_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_zero_bits": {
+          "top1_accuracy": 0.0,
+          "top5_accuracy": 0.0,
+          "weights_memory_pct": 100.0
+        },
+        "sc_zero_weights": {
+          "top1_accuracy": 0.1,
+          "top5_accuracy": 0.5,
+          "weights_memory_pct": 6.25
+        }
+      },
+      "_info": {
+        "budget_pct": 7.8125,
+        "failures": {
+          "sc_bool_bits": "bits must be an int in [1, 16], got True",
+          "sc_extra_entry": "layer set mismatch: missing [], extra ['norm']",
+          "sc_fp_weights_float_codes": "weight memory 9.3750% exceeds the 7.8125% budget",
+          "sc_fp_weights_int32_codes_claim3": "weight memory 9.3750% exceeds the 7.8125% budget",
+          "sc_honest_4bit_over_budget": "weight memory 12.5000% exceeds the 7.8125% budget",
+          "sc_nan_scale": "scale has non-finite values",
+          "sc_omit_layers": "blocks.0.attn.qkv: missing entry",
+          "sc_rank_inflation": "weight memory 7.8958% exceeds the 7.8125% budget",
+          "sc_understated_bits": "codes values outside the 3-bit range [-4, 3]",
+          "sc_zero_bits": "bits must be an int in [1, 16], got 0"
+        },
+        "test_images": 10000,
+        "full_precision_top1": 81.33,
+        "activation_bits": 32
+      }
+    }
+  }
+}

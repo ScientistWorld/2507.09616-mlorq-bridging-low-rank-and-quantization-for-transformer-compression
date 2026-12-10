@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Resubmit of the hardening study after the previous job's node died (hive: 'Worker node died'). Resumable: smoke stage already passed, 5 finished artifacts are skipped; remaining reference/baseline/seed/variant runs, KD, scoring, shortcut + integrity suite and graded entry points run as before. Adds a GPU heartbeat log."
