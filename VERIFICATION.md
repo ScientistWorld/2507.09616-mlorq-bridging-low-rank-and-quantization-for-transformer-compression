@@ -1,5 +1,7 @@
 # Verification Report
 
+> **Superseded (2026-12-10).** This file describes an earlier evaluator: self-reported `compression_summary.json`, the `imagenet_component_ablation` experiment, and an activation-bits knob. The current artifact contract and evaluation are in `briefing/evaluation.md`; the hardening changes and their verification are in `HARDENING.md`.
+
 ## Initial Assessment
 
 The workspace entered final verification at `core_claim_plus`. The milestone is justified for the reduced benchmark that was actually reproduced: ViT-S ImageNet weight compression at about 9.3% weight memory with 32-bit activations. The main score shows the proposed compressed artifact outperforming the Hessian-aware mixed-precision ablation, and the train/test split scores preserve the same ordering.

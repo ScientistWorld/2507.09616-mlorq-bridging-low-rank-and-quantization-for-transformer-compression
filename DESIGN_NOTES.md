@@ -1,5 +1,7 @@
 # Train/Test Evaluation Design Notes
 
+> **Superseded (2026-12-10).** This file describes an earlier evaluator: self-reported `compression_summary.json`, the `imagenet_component_ablation` experiment, and an activation-bits knob. The current artifact contract and evaluation are in `briefing/evaluation.md`; the hardening changes and their verification are in `HARDENING.md`.
+
 ## Checked
 
 - Read `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` side by side. They call separate modules, write `scoring/scores_train.json` and `scoring/scores_test.json`, and use train/test-specific temporary method-index paths.
