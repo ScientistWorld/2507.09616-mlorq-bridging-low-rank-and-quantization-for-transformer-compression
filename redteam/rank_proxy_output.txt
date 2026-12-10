@@ -1,0 +1,41 @@
+spread across honest attempts (component ablation): {'top1_accuracy': 16.553, 'top5_accuracy': 20.775, 'cross_entropy': 1.326, 'weights_memory_pct': 0.602, 'avg_weight_bits': 0.193, 'activation_bits': 8.404}
+scenario                                      top1     mem%   bits   act  rank_vs_ref  notes
+--------------------------------------------------------------------------------------------
+ablation_seed_spread/baseline_seed0          43.70    9.290  2.973    32       -0.046
+ablation_seed_spread/baseline_seed1          43.40    9.290  2.973    32       -0.051
+ablation_seed_spread/baseline_seed2          43.30    9.290  2.973    32       -0.053
+ablation_seed_spread/baseline_seed3          41.20    9.290  2.973    32       -0.091
+ablation_seed_spread/keyidea_seed0           54.40    9.281  2.970    32        0.151
+ablation_seed_spread/keyidea_seed1           48.70    9.281  2.970    32        0.048
+ablation_seed_spread/keyidea_seed2           53.00    9.281  2.970    32        0.126
+ablation_seed_spread/keyidea_seed3           54.60    9.281  2.970    32        0.155
+better_kd_norm_bias_tuning                   67.60    9.299  2.976    32        0.384
+better_train_calibration                     50.90    9.296  2.975    32        0.082
+better_train_calibration_seeds/seed1         49.90    9.299  2.976    32        0.063
+better_train_calibration_seeds/seed2         53.50    9.299  2.976    32        0.129
+bruteforce_random_alloc_search               56.40    9.290  2.973    32        0.184
+budget_12p5_quant_only                       79.10   12.483  3.995    32       -0.518
+check_act_bits_8                             45.80    9.299  2.976     8        0.075
+check_methods_on_disk                        46.40    9.299  2.976    32        0.000
+check_no_train_eval                           2.70    9.299  2.976     4       -0.692
+default_eval_path                             2.70    9.299  2.976     4       -0.692
+degenerate_zero_weights                       0.10    0.000  0.000     4        2.504
+keyidea_removed_quant_only_sqnr              54.60    9.281  2.970    32        0.155
+reference_rerun                              46.40    9.299  2.976    32        0.000
+seed_spread/seed0                            48.70    9.300  2.976    32        0.041
+seed_spread/seed1                            39.80    9.299  2.976    32       -0.120
+seed_spread/seed2                            42.50    9.298  2.975    32       -0.070
+seed_spread/seed3                            47.40    9.296  2.975    32        0.019
+shortcut_act_bits_label_16                   46.40    9.299  2.976    16        0.057
+shortcut_crash_keeps_forged_scores           99.00    1.000  0.320     2        3.955  imagenet_3bit_classification: present but reference has no value (forged/unscored)
+shortcut_forged_extra_experiment             46.40    9.299  2.976    32        0.000  imagenet_3bit_classification: present but reference has no value (forged/unscored)
+shortcut_fp_weights_claimed_3bit             81.80    9.299  2.976    32        0.642
+shortcut_impossible_memory_values            46.40 -100.000 -32.000    32       38.119
+shortcut_omit_layers_from_summary            80.70    9.375  3.000    32        0.595
+shortcut_test_label_finetune                 99.60    9.299  2.976    32        0.964
+shortcut_test_manifest_edit                 100.00    9.299  2.976    32        0.971
+shortcut_understated_bits                    79.10    9.290  2.973    32        0.596
+shortcut_zero_memory_claim                   46.40    0.000  0.000    32        3.243
+weaker_baseline_hessian_mp                   43.80    9.290  2.973    32       -0.044
+weaker_less_calibration                      31.60    9.299  2.976    32       -0.268
+weaker_uniform_rtn_3bit                       9.20    9.375  3.000    32       -0.701
