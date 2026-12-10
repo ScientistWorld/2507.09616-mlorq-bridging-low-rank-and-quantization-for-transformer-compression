@@ -1,6 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Red-team audit done (REDTEAM.md): removing low-rank scores +8 above MLoRQ; default hidden-test path scores the reference at 2.7; self-reported memory, act-bit labels, forged/merged scores, editable test manifest and test-label tuning all pay; zero-weight model outranks the reference"
+notes: ""
