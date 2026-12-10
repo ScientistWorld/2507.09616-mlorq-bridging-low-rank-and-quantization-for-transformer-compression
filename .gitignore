@@ -29,9 +29,6 @@ checkpoints/
 # scratch by scripts/download.sh. Everything else under data/ IS tracked.
 data/downloads/
 !data/downloads/.gitkeep
-data/*_subset*.json
-!data/imagenet_val_subset_vits_1pc.json
-!data/imagenet_val_subset_vits_2pc.json
 
 # Container artifacts (multi-GB)
 environment/container.sif

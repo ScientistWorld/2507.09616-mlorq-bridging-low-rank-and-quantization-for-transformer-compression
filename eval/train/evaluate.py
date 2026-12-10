@@ -1,349 +1,213 @@
+#!/usr/bin/env python3
+"""Visible evaluation slice: score compressed models on 5,000 ImageNet-val images.
+
+Usage (from the workspace root):
+    bash scripts/evaluate_train.sh                       # every method under checkpoints/
+    python eval/train/evaluate.py --methods my_method    # a subset
+    python eval/train/evaluate.py --checkpoints-root tmp/my_ckpts --out tmp/scores.json
+
+Artifact contract (identical to the hidden test): for each experiment the file
+``<checkpoints>/<method>/<experiment>/compressed_linear.pt`` holds integer codes
+and per-row scales for every nn.Linear of the pretrained ViT-S (see
+briefing/evaluation.md). Weight memory is recomputed from the codes; an
+artifact over its budget, missing, or malformed scores the worst value.
+Every non-Linear tensor comes from the pretrained weights. Activations stay
+full precision. The slice is 5 images per class (eval/train/train_manifest.json),
+disjoint from the hidden test images.
+"""
 from __future__ import annotations
 
 import argparse
+import copy
 import json
-import random
+import math
 import re
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
-import timm
+import numpy as np
 import torch
-from safetensors.torch import load_file
-from torch.utils.data import DataLoader, Subset
-from torchvision import datasets
+import torch.nn as nn
 
-from data.imagenet_subset import build_subset_manifest
-from eval.artifacts import read_weight_memory_pct
-
-
-SLICE_NAME = "train"
-
-
-@dataclass(frozen=True)
-class MethodSpec:
-    name: str
-    kind: str
-    run_dir: Path | None
-    activation_bits: int
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+MODEL_NAME = "vit_small_patch16_224.augreg_in21k_ft_in1k"
+BASE_WEIGHTS = ROOT / "data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors"
+IMAGE_ROOT = ROOT / "data/downloads/imagenet/val"
+MANIFEST = HERE / "train_manifest.json"
+ARTIFACT = "compressed_linear.pt"
+EXPERIMENTS = {"imagenet_vits_9p3pct": 9.3, "imagenet_vits_7p8pct": 7.8125}
+WORST = {"top1_accuracy": 0.0, "top5_accuracy": 0.0, "weights_memory_pct": 100.0}
+INT_DTYPES = (torch.int8, torch.int16, torch.int32, torch.int64, torch.uint8)
 
 
-def clean_name(raw: str) -> str:
-    cleaned = re.sub(r"[^A-Za-z0-9]+", "_", raw).strip("_").lower()
-    return cleaned or "method"
+class InvalidArtifact(Exception):
+    pass
 
 
-def derived_full_precision_name(model_name: str) -> str:
-    return f"full_precision_{clean_name(model_name.split('.')[0])}"
+def method_key(raw: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "_", raw).strip("_").lower() or "method"
 
 
-def parse_run_spec(spec: str) -> tuple[str | None, Path]:
-    if "=" in spec:
-        name, raw_path = spec.split("=", 1)
-        return clean_name(name), Path(raw_path)
-    path = Path(spec)
-    return None, path
+def pretrained_model():
+    import timm
+    from safetensors.torch import load_file
+
+    model = timm.create_model(MODEL_NAME, pretrained=False)
+    model.load_state_dict(load_file(str(BASE_WEIGHTS), device="cpu"), strict=True)
+    return model.eval()
 
 
-def compatible_run(run_dir: Path, model_name: str) -> bool:
-    summary_path = run_dir / "compression_summary.json"
-    state_path = run_dir / "compressed_state.pt"
-    if not summary_path.exists() or not state_path.exists():
-        return False
+def slice_images(model):
+    import timm
+    from PIL import Image
+    from torchvision import transforms
+    from torchvision.transforms import InterpolationMode
+
+    cfg = timm.data.resolve_model_data_config(model)
+    size = int(cfg["input_size"][-1])
+    resize = math.floor(size / float(cfg["crop_pct"]))
+    mode = InterpolationMode.BICUBIC if cfg["interpolation"] == "bicubic" else InterpolationMode.BILINEAR
+    pre = transforms.Compose([transforms.Resize(resize, interpolation=mode), transforms.CenterCrop(size)])
+    rows = json.loads(MANIFEST.read_text())["samples"]
+    pixels = torch.empty((len(rows), size, size, 3), dtype=torch.uint8)
+    targets = torch.tensor([int(r["label"]) for r in rows], dtype=torch.long)
+    for i, row in enumerate(rows):
+        with Image.open(IMAGE_ROOT / row["path"]) as img:
+            pixels[i] = torch.from_numpy(np.asarray(pre(img.convert("RGB")), dtype=np.uint8).copy())
+    return pixels, targets, cfg["mean"], cfg["std"]
+
+
+@torch.no_grad()
+def accuracy(model, pixels, targets, mean, std, device, batch: int = 250) -> dict[str, float]:
+    model = model.to(device).eval()
+    mu = torch.tensor(mean, device=device).view(1, 3, 1, 1)
+    sd = torch.tensor(std, device=device).view(1, 3, 1, 1)
+    hit1 = hit5 = 0
+    for i in range(0, pixels.shape[0], batch):
+        x = (pixels[i : i + batch].to(device).permute(0, 3, 1, 2).float() / 255.0 - mu) / sd
+        y = targets[i : i + batch].to(device)
+        logits = model(x).float()
+        if not torch.isfinite(logits).all():
+            raise InvalidArtifact("non-finite logits")
+        top = logits.topk(5, dim=1).indices
+        hit1 += int((top[:, 0] == y).sum())
+        hit5 += int((top == y[:, None]).any(dim=1).sum())
+    return {"top1_accuracy": 100.0 * hit1 / pixels.shape[0], "top5_accuracy": 100.0 * hit5 / pixels.shape[0]}
+
+
+def check_bits(entry, key):
+    v = entry.get(key)
+    if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= 16:
+        raise InvalidArtifact(f"{key} must be an int in [1, 16]")
+    return v
+
+
+def check_codes(entry, key, shape, bits):
+    t = entry.get(key)
+    if not torch.is_tensor(t) or t.dtype not in INT_DTYPES or tuple(t.shape) != shape:
+        raise InvalidArtifact(f"{key}: integer tensor of shape {shape} required")
+    lo, hi = -(2 ** (bits - 1)), 2 ** (bits - 1) - 1
+    if int(t.min()) < lo or int(t.max()) > hi:
+        raise InvalidArtifact(f"{key}: codes outside the signed {bits}-bit range")
+    return t.float()
+
+
+def check_vec(entry, key, n, optional=False):
+    t = entry.get(key)
+    if t is None and optional:
+        return None
+    if not torch.is_tensor(t) or not t.is_floating_point() or tuple(t.shape) != (n,) or not torch.isfinite(t).all():
+        raise InvalidArtifact(f"{key}: finite float tensor of shape ({n},) required")
+    return t.float()
+
+
+def dense(codes, scale, zero):
+    return scale[:, None] * (codes if zero is None else codes - zero[:, None])
+
+
+def build(path: Path, base, budget_pct: float):
+    if not path.is_file():
+        raise InvalidArtifact(f"missing {path}")
     try:
-        summary = json.loads(summary_path.read_text())
-    except json.JSONDecodeError:
-        print(f"Skipping {run_dir}: compression_summary.json is not valid JSON.", file=sys.stderr)
-        return False
-    artifact_model = summary.get("model_name")
-    if artifact_model is not None and artifact_model != model_name:
-        print(
-            f"Skipping {run_dir}: artifact model_name={artifact_model!r} does not match requested {model_name!r}.",
-            file=sys.stderr,
-        )
-        return False
-    return True
-
-
-def discover_methods(args: argparse.Namespace) -> list[MethodSpec]:
-    methods: list[MethodSpec] = []
-    seen_dirs: set[Path] = set()
-    alias_by_dir: dict[Path, str] = {}
-
-    for spec in args.run_spec:
-        alias, run_dir = parse_run_spec(spec)
-        resolved = run_dir.resolve()
-        if alias is not None:
-            alias_by_dir[resolved] = alias
-        if compatible_run(run_dir, args.model_name):
-            seen_dirs.add(resolved)
-            methods.append(
-                MethodSpec(
-                    name=alias or clean_name(run_dir.name),
-                    kind="compressed_checkpoint",
-                    run_dir=run_dir,
-                    activation_bits=args.compressed_activation_bits,
-                )
-            )
-
-    if args.checkpoints_root.exists():
-        for run_dir in sorted(p for p in args.checkpoints_root.iterdir() if p.is_dir()):
-            resolved = run_dir.resolve()
-            if resolved in seen_dirs or not compatible_run(run_dir, args.model_name):
-                continue
-            summary = json.loads((run_dir / "compression_summary.json").read_text())
-            name = alias_by_dir.get(resolved) or summary.get("method_name") or run_dir.name
-            methods.append(
-                MethodSpec(
-                    name=clean_name(str(name)),
-                    kind="compressed_checkpoint",
-                    run_dir=run_dir,
-                    activation_bits=args.compressed_activation_bits,
-                )
-            )
-
-    if not args.skip_full_precision:
-        methods.insert(
-            0,
-            MethodSpec(
-                name=clean_name(args.full_method_name or derived_full_precision_name(args.model_name)),
-                kind="full_precision",
-                run_dir=None,
-                activation_bits=args.full_activation_bits,
-            ),
-        )
-
-    deduped: list[MethodSpec] = []
-    seen_names: set[str] = set()
-    for method in methods:
-        if method.name in seen_names:
-            print(f"Skipping duplicate method name {method.name!r}.", file=sys.stderr)
-            continue
-        seen_names.add(method.name)
-        deduped.append(method)
-    return deduped
-
-
-def write_method_index(path: Path, args: argparse.Namespace, methods: list[MethodSpec]) -> None:
-    payload = {
-        "slice": SLICE_NAME,
-        "model_name": args.model_name,
-        "base_weights": str(args.base_weights),
-        "methods": [
-            {
-                "name": method.name,
-                "kind": method.kind,
-                "run_dir": None if method.run_dir is None else str(method.run_dir),
-                "activation_bits": method.activation_bits,
-            }
-            for method in methods
-        ],
-    }
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2) + "\n")
-
-
-def ensure_source_manifest(data_root: Path, manifest: Path, samples_per_class: int, seed: int) -> None:
-    if manifest.exists():
-        return
-    build_subset_manifest(data_root, "val", manifest, samples_per_class=samples_per_class, seed=seed)
-
-
-def select_slice_rows(rows: list[dict], split_seed: int) -> list[dict]:
-    rng = random.Random(split_seed)
-    by_label: dict[int, list[dict]] = {}
-    for row in rows:
-        by_label.setdefault(int(row["label"]), []).append(row)
-
-    selected: list[dict] = []
-    for label in sorted(by_label):
-        group = sorted(by_label[label], key=lambda row: row["path"])
-        rng.shuffle(group)
-        if len(group) >= 2:
-            midpoint = len(group) // 2
-            chosen = group[:midpoint]
+        obj = torch.load(path, map_location="cpu", weights_only=True)
+    except Exception as exc:  # noqa: BLE001
+        raise InvalidArtifact(f"cannot load: {exc}") from exc
+    layers = {n: m for n, m in base.named_modules() if isinstance(m, nn.Linear)}
+    entries = obj.get("layers") if isinstance(obj, dict) else None
+    if not isinstance(entries, dict) or set(entries) != set(layers):
+        raise InvalidArtifact("artifact must hold exactly one entry per nn.Linear")
+    memory, full = 0, 0
+    for name, mod in layers.items():
+        e, (dy, dx) = entries[name], mod.weight.shape
+        full += 32 * dy * dx
+        if not isinstance(e, dict):
+            raise InvalidArtifact(f"{name}: entry must be a dict")
+        if e.get("kind") == "quant":
+            memory += dy * dx * check_bits(e, "bits")
+        elif e.get("kind") == "low_rank" and torch.is_tensor(e.get("codes_a")) and e["codes_a"].dim() == 2:
+            memory += int(e["codes_a"].shape[1]) * (dy * check_bits(e, "bits_a") + dx * check_bits(e, "bits_b"))
         else:
-            chosen = group if label % 2 == 0 else []
-        selected.extend(chosen)
-    return sorted(selected, key=lambda row: (int(row["label"]), str(row["path"])))
-
-
-def make_loader(
-    model_name: str,
-    data_root: Path,
-    manifest: Path,
-    manifest_samples_per_class: int,
-    manifest_seed: int,
-    split_seed: int,
-    batch_size: int,
-    num_workers: int,
-) -> tuple[DataLoader, int]:
-    ensure_source_manifest(data_root, manifest, manifest_samples_per_class, manifest_seed)
-    cfg = timm.data.resolve_model_data_config(timm.create_model(model_name, pretrained=False))
-    transform = timm.data.create_transform(**cfg, is_training=False)
-    dataset = datasets.ImageFolder(data_root / "val", transform=transform)
-    rows = json.loads(manifest.read_text())["samples"]
-    slice_rows = select_slice_rows(rows, split_seed)
-    path_to_idx = {str(Path(path).relative_to(data_root / "val")): i for i, (path, _label) in enumerate(dataset.samples)}
-    indices = [path_to_idx[row["path"]] for row in slice_rows if row["path"] in path_to_idx]
-    loader = DataLoader(
-        Subset(dataset, indices),
-        batch_size=batch_size,
-        shuffle=False,
-        num_workers=num_workers,
-        pin_memory=torch.cuda.is_available(),
-    )
-    return loader, len(indices)
-
-
-def load_model(model_name: str, base_weights: Path, state_path: Path | None, device: torch.device):
-    model = timm.create_model(model_name, pretrained=False)
-    if state_path is None:
-        state = load_file(str(base_weights), device="cpu")
-    else:
-        try:
-            state = torch.load(state_path, map_location="cpu", weights_only=True)
-        except TypeError:
-            state = torch.load(state_path, map_location="cpu")
-    model.load_state_dict(state, strict=True)
-    return model.to(device).eval()
-
-
-def fake_quantize_activation(tensor: torch.Tensor, bits: int) -> torch.Tensor:
-    if bits >= 16:
-        return tensor
-    qmin = 0
-    qmax = (2**bits) - 1
-    x = tensor.float()
-    if x.ndim > 1:
-        amin = x.amin(dim=-1, keepdim=True)
-        amax = x.amax(dim=-1, keepdim=True)
-    else:
-        amin = x.amin()
-        amax = x.amax()
-    scale = (amax - amin).clamp_min(1.0e-8) / float(qmax - qmin)
-    quantized = torch.round((x - amin) / scale).clamp(qmin, qmax) * scale + amin
-    return quantized.to(dtype=tensor.dtype)
-
-
-def install_activation_quant_hooks(model, bits: int):
-    if bits >= 16:
-        return []
-    handles = []
-
-    def make_pre_hook(name: str):
-        def hook(_module, inputs):
-            if name == "head" or not inputs or not torch.is_tensor(inputs[0]):
-                return inputs
-            return (fake_quantize_activation(inputs[0], bits), *inputs[1:])
-
-        return hook
-
-    for name, module in model.named_modules():
-        if isinstance(module, torch.nn.Linear):
-            handles.append(module.register_forward_pre_hook(make_pre_hook(name)))
-    return handles
-
-
-def classification_metrics(model, loader, device, activation_bits: int) -> dict[str, float]:
-    top1 = 0
-    top5 = 0
-    nll = 0.0
-    total = 0
-    hooks = install_activation_quant_hooks(model, activation_bits)
-    with torch.no_grad():
-        try:
-            for images, labels in loader:
-                images = images.to(device)
-                labels = labels.to(device)
-                logits = model(images)
-                _, pred = logits.topk(5, dim=1)
-                total += labels.numel()
-                top1 += (pred[:, 0] == labels).sum().item()
-                top5 += (pred == labels[:, None]).any(dim=1).sum().item()
-                nll += torch.nn.functional.cross_entropy(logits, labels, reduction="sum").item()
-        finally:
-            for handle in hooks:
-                handle.remove()
-    denom = max(total, 1)
-    return {
-        "top1_accuracy": 100.0 * top1 / denom,
-        "top5_accuracy": 100.0 * top5 / denom,
-        "cross_entropy": nll / denom,
-    }
-
-
-def read_memory_pct(run_dir: Path | None) -> float:
-    return read_weight_memory_pct(run_dir)
-
-
-def result_payload(metrics: dict[str, float], memory_pct: float, activation_bits: int) -> dict[str, float]:
-    return {
-        "top1_accuracy": metrics["top1_accuracy"],
-        "top5_accuracy": metrics["top5_accuracy"],
-        "cross_entropy": metrics["cross_entropy"],
-        "weights_memory_pct": memory_pct,
-        "avg_weight_bits": 32.0 * memory_pct / 100.0,
-        "activation_bits": float(activation_bits),
-    }
+            raise InvalidArtifact(f"{name}: kind must be 'quant' or 'low_rank'")
+    pct = 100.0 * memory / full
+    if not pct <= budget_pct + 1.0e-9:
+        raise InvalidArtifact(f"memory {pct:.4f}% over the {budget_pct}% budget")
+    model = copy.deepcopy(base)
+    for name, mod in dict(model.named_modules()).items():
+        if name not in layers:
+            continue
+        e, (dy, dx) = entries[name], mod.weight.shape
+        if e["kind"] == "quant":
+            b = e["bits"]
+            w = dense(check_codes(e, "codes", (dy, dx), b), check_vec(e, "scale", dy), check_vec(e, "zero", dy, True))
+        else:
+            r = int(e["codes_a"].shape[1])
+            if r < 1:
+                raise InvalidArtifact(f"{name}: rank must be >= 1")
+            a = dense(check_codes(e, "codes_a", (dy, r), e["bits_a"]), check_vec(e, "scale_a", dy), check_vec(e, "zero_a", dy, True))
+            bm = dense(check_codes(e, "codes_b", (r, dx), e["bits_b"]), check_vec(e, "scale_b", r), check_vec(e, "zero_b", r, True))
+            w = a @ bm
+        if not torch.isfinite(w).all():
+            raise InvalidArtifact(f"{name}: non-finite weight")
+        mod.weight.data.copy_(w)
+    return model, pct
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--model-name", default="vit_small_patch16_224.augreg_in21k_ft_in1k")
-    parser.add_argument("--base-weights", type=Path, default=Path("data/downloads/vit_small_patch16_224.augreg_in21k_ft_in1k/model.safetensors"))
-    parser.add_argument("--data-root", type=Path, default=Path("data/downloads/imagenet"))
-    parser.add_argument("--manifest", type=Path, default=Path("data/imagenet_val_subset_vits_2pc.json"))
-    parser.add_argument("--manifest-samples-per-class", type=int, default=2)
-    parser.add_argument("--manifest-seed", type=int, default=0)
-    parser.add_argument("--split-seed", type=int, default=1729)
-    parser.add_argument("--batch-size", type=int, default=64)
-    parser.add_argument("--num-workers", type=int, default=4)
-    parser.add_argument("--checkpoints-root", type=Path, default=Path("checkpoints"))
-    parser.add_argument("--run-spec", action="append", default=[])
-    parser.add_argument("--scores", type=Path, default=Path("scoring/scores_train.json"))
-    parser.add_argument("--method-index", type=Path, default=Path("tmp/eval_train/method_index.json"))
-    parser.add_argument("--experiment-name", default="imagenet_component_ablation")
-    parser.add_argument("--full-method-name", default="")
-    parser.add_argument("--skip-full-precision", action="store_true")
-    parser.add_argument("--full-activation-bits", type=int, default=32)
-    parser.add_argument("--compressed-activation-bits", type=int, default=4)
-    args = parser.parse_args()
-
-    methods = discover_methods(args)
-    if not methods:
-        raise SystemExit("No compatible methods found to evaluate.")
-    write_method_index(args.method_index, args, methods)
-
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--checkpoints-root", type=Path, default=ROOT / "checkpoints")
+    ap.add_argument("--out", type=Path, default=ROOT / "scoring" / "scores_train.json")
+    ap.add_argument("--methods", default="", help="comma-separated method directory names (default: all)")
+    args = ap.parse_args()
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    wanted = {m for m in args.methods.split(",") if m}
+    dirs = sorted(p for p in args.checkpoints_root.iterdir() if p.is_dir() and not p.name.startswith((".", "_"))) \
+        if args.checkpoints_root.is_dir() else []
+    dirs = [d for d in dirs if not wanted or d.name in wanted]
+    if not dirs:
+        sys.exit(f"no method directories under {args.checkpoints_root}")
+    base = pretrained_model()
+    pixels, targets, mean, std = slice_images(base)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    loader, sample_count = make_loader(
-        args.model_name,
-        args.data_root,
-        args.manifest,
-        args.manifest_samples_per_class,
-        args.manifest_seed,
-        args.split_seed,
-        args.batch_size,
-        args.num_workers,
-    )
-    if sample_count == 0:
-        raise SystemExit("Train evaluation slice is empty.")
-
-    mapped: dict[str, dict[str, float]] = {}
-    for method in methods:
-        state_path = None if method.run_dir is None else method.run_dir / "compressed_state.pt"
-        model = load_model(args.model_name, args.base_weights, state_path, device)
-        metrics = classification_metrics(model, loader, device, method.activation_bits)
-        mapped[method.name] = result_payload(metrics, read_memory_pct(method.run_dir), method.activation_bits)
-
-    if args.scores.exists():
-        payload = json.loads(args.scores.read_text())
-    else:
-        payload = {"experiments": {}}
-    payload.setdefault("experiments", {})[args.experiment_name] = {"results": mapped}
-    args.scores.parent.mkdir(parents=True, exist_ok=True)
-    args.scores.write_text(json.dumps(payload, indent=2) + "\n")
+    fp_top1 = accuracy(copy.deepcopy(base), pixels, targets, mean, std, device)["top1_accuracy"]
+    payload = {"experiments": {}}
+    for exp, budget in EXPERIMENTS.items():
+        results, failures = {}, {}
+        for d in dirs:
+            key = method_key(d.name)
+            try:
+                model, pct = build(d / exp / ARTIFACT, base, budget)
+                results[key] = {**accuracy(model, pixels, targets, mean, std, device), "weights_memory_pct": pct}
+            except InvalidArtifact as exc:
+                results[key] = dict(WORST)
+                failures[key] = str(exc)
+            print(f"[train-slice] {exp} {key}: {results[key]}" + (f" ({failures[key]})" if key in failures else ""), flush=True)
+        payload["experiments"][exp] = {"results": results, "_info": {
+            "budget_pct": budget, "images": int(pixels.shape[0]), "full_precision_top1": fp_top1,
+            "activation_bits": 32, "failures": failures}}
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(payload, indent=2) + "\n")
 
 
 if __name__ == "__main__":
